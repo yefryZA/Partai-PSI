@@ -37,9 +37,80 @@
             border-color: #e11d48;
             color: white;
         }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
     </style>
 </head>
 <body class="pb-16">
+
+    <!-- WELCOME SCREEN & PASSWORD OVERLAY (MOBILE PWA) -->
+    <div id="welcomeInputOverlay" class="fixed inset-0 z-50 bg-white flex flex-col justify-between overflow-hidden transition-opacity duration-300">
+        
+        <!-- Konten Tengah -->
+        <div class="flex-1 flex items-center justify-center p-5">
+            <div id="mobileLoginBox" class="bg-white w-full max-w-sm rounded-3xl shadow-xl border-2 border-black overflow-hidden">
+                
+                <!-- Bagian Atas Kartu & Logo PSI -->
+                <div class="pt-7 pb-5 px-6 text-center bg-white">
+                    <div class="w-24 h-24 bg-white rounded-2xl p-2.5 mx-auto shadow-sm border border-slate-900 flex items-center justify-center mb-3.5">
+                        <img src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png" 
+                             alt="Logo PSI" 
+                             class="w-full h-full object-contain"
+                             onerror="this.onerror=null; this.src='https://github.com/yefryZA/Partai-PSI/blob/main/logo_psi.png?raw=true';">
+                    </div>
+                    <h2 class="text-lg font-black tracking-wide uppercase text-slate-900 leading-tight">PARTAI SOLIDARITAS INDONESIA</h2>
+                    <p class="text-[11px] font-extrabold text-rose-600 tracking-widest uppercase mt-1">DPD KOTA CILEGON</p>
+                </div>
+
+                <!-- Garis Pemisah Tipis -->
+                <div class="h-px w-full bg-slate-200"></div>
+
+                <!-- Form Password Petugas -->
+                <form id="mobileLoginForm" class="p-6 pt-5 space-y-4 bg-white">
+                    <div class="text-center">
+                        <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Aplikasi Input Data Lapangan</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Masukkan password petugas untuk mulai mendata</p>
+                    </div>
+
+                    <div>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-3 text-slate-400 text-sm">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="mobilePassInput" required placeholder="Password petugas..."
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:border-rose-600">
+                            <button type="button" id="toggleMobilePassBtn" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 text-sm">
+                                <i id="mobileEyeIcon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <p id="mobileLoginError" class="hidden text-xs font-bold text-red-600 mt-1.5 text-center">
+                            <i class="fa-solid fa-circle-exclamation mr-1"></i> Password salah!
+                        </p>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3 bg-gradient-to-r from-rose-700 to-red-600 active:scale-[0.98] text-white font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm tracking-wide">
+                        <span>MASUK APLIKASI</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- LIS BAWAH UJUNG KIRI MENTOK KANAN (Merah -> Jeda Putih -> Hitam Lebih Besar) -->
+        <div class="w-full shrink-0">
+            <div class="w-full h-2.5 bg-rose-600"></div>
+            <div class="w-full h-1.5 bg-white"></div>
+            <div class="w-full h-6 bg-black"></div>
+        </div>
+
+    </div>
 
  <!-- HEADER -->
     <header class="bg-gradient-to-r from-rose-700 to-red-600 text-white sticky top-0 z-30 shadow-md">
@@ -644,7 +715,7 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
             }
         });
 
-        function showToast(message) {
+ function showToast(message) {
             const toast = document.getElementById('toast');
             document.getElementById('toastMsg').textContent = message;
             toast.classList.remove('opacity-0');
@@ -652,6 +723,52 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
                 toast.classList.add('opacity-0');
             }, 3000);
         }
+    </script>
+
+    <!-- Logika Welcome Screen & Password Input HP -->
+    <script>
+        const PASSWORD_INPUT_HP = "psicilegon2026"; // <-- Silakan ganti password petugas di sini
+
+        const welcomeInputOverlay = document.getElementById('welcomeInputOverlay');
+        const mobileLoginForm = document.getElementById('mobileLoginForm');
+        const mobilePassInput = document.getElementById('mobilePassInput');
+        const mobileLoginError = document.getElementById('mobileLoginError');
+        const mobileLoginBox = document.getElementById('mobileLoginBox');
+        const toggleMobilePassBtn = document.getElementById('toggleMobilePassBtn');
+        const mobileEyeIcon = document.getElementById('mobileEyeIcon');
+
+   
+        // Toggle tampil/sembunyi password
+        toggleMobilePassBtn.addEventListener('click', () => {
+            if (mobilePassInput.type === 'password') {
+                mobilePassInput.type = 'text';
+                mobileEyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                mobilePassInput.type = 'password';
+                mobileEyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        // Verifikasi saat tombol MASUK APLIKASI ditekan
+        mobileLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (mobilePassInput.value === PASSWORD_INPUT_HP) {
+                mobileLoginError.classList.add('hidden');
+                localStorage.setItem('psi_input_unlocked', 'true');
+                
+                welcomeInputOverlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    welcomeInputOverlay.style.display = 'none';
+                }, 300);
+            } else {
+                mobileLoginError.classList.remove('hidden');
+                mobileLoginBox.classList.remove('animate-shake');
+                void mobileLoginBox.offsetWidth;
+                mobileLoginBox.classList.add('animate-shake');
+                mobilePassInput.value = '';
+                mobilePassInput.focus();
+            }
+        });    
     </script>
 
     <!-- Registrasi Service Worker untuk PWA -->
