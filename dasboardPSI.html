@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Monitoring PSI - DPD Kota Cilegon</title>
+    <!-- PWA Manifest khusus Dashboard -->
+    <link rel="manifest" href="manifest-dashboard.json">
+    <meta name="theme-color" content="#be123c">
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
@@ -794,6 +798,16 @@
                 btn.innerHTML = originalHtml;
             }
         };
+    </script>
+    
+<script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => console.log('SW Dashboard aktif:', reg.scope))
+                    .catch((err) => console.error('SW gagal:', err));
+            });
+        }
     </script>
 </body>
 </html>
