@@ -1,24 +1,24 @@
 {
-  "short_name": "PSI Cilegon",
-  "name": "Dashboard PSI Kota Cilegon",
-  "description": "Aplikasi Dashboard Resmi PSI Kota Cilegon",
-  "start_url": "https://yefryza.github.io/Partai-PSI/",
-  "scope": "https://yefryza.github.io/Partai-PSI/",
+  "name": "Pendataan Kader PSI - DPD Kota Cilegon",
+  "short_name": "Input PSI",
+  "description": "Aplikasi Mobile Input Data Kader dan Kelengkapan Berkas PSI Kota Cilegon",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#E50914",
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#be123c",
   "icons": [
     {
-      "src": "https://yefryza.github.io/Partai-PSI/logo_psi.png",
-      "type": "image/png",
+      "src": "https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png",
       "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://yefryza.github.io/Partai-PSI/logo_psi.png",
-      "type": "image/png",
+      "src": "https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png",
       "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
