@@ -1,0 +1,19 @@
+{
+  "name": "Dashboard Monitoring PSI - DPD Kota Cilegon",
+  "short_name": "Dashboard PSI",
+  "description": "Dashboard Monitoring & Rekapitulasi Data Kader PSI Kota Cilegon",
+  "start_url": "./dasboardPSI.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f8fafc",
+  "theme_color": "#be123c",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
