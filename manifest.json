@@ -1,8 +1,8 @@
 {
-  "name": "Pendataan Kader PSI - DPD Kota Cilegon",
+  "name": "Pendataan Kader PSI - DPD Kota Cilego",
   "short_name": "Input PSI",
   "description": "Aplikasi Mobile Input Data Kader dan Kelengkapan Berkas PSI Kota Cilegon",
-  "start_url": "./index.html",
+  "start_url": "./input.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
