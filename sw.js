@@ -1,7 +1,7 @@
 const CACHE_NAME = 'psi-cilegon-input-v1';
 const ASSETS_TO_CACHE = [
   './',
-  './index.html',
+  './input.html',
   './manifest.json'
 ];
 
