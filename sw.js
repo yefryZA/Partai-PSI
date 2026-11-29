@@ -1,8 +1,10 @@
-const CACHE_NAME = 'psi-cilegon-input-v1';
+const CACHE_NAME = 'psi-cilegon-app-v1';
 const ASSETS_TO_CACHE = [
   './',
   './input.html',
-  './manifest.json'
+  './dasboardPSI.html',
+  './manifest.json',
+  './manifest-dashboard.json'
 ];
 
 self.addEventListener('install', (event) => {
