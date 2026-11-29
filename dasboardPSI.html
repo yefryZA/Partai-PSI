@@ -375,16 +375,16 @@
         filterKelurahan.addEventListener('change', applyFilters);
         filterStatus.addEventListener('change', applyFilters);
 
-        // Monitor Koneksi
+     // Monitor Koneksi
         onValue(ref(db, ".info/connected"), (snap) => {
             const dot = document.getElementById('connDot');
             const text = document.getElementById('connText');
             if (snap.val() === true) {
                 dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
-                text.textContent = "Live Sync Aktif";
+                text.textContent = "System Yefry_ZA - Terhubung";
             } else {
                 dot.className = "w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse";
-                text.textContent = "Terputus";
+                text.textContent = "System Yefry_ZA - Terputus";
             }
         });
 
