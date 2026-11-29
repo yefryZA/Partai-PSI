@@ -4,10 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Monitoring PSI - DPD Kota Cilegon</title>
-    <!-- PWA Manifest khusus Dashboard -->
-    <link rel="manifest" href="manifest-dashboard.json">
-    <meta name="theme-color" content="#be123c">
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
@@ -35,9 +31,98 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        /* Aksen Garis Khas PSI (Merah - Hitam - Putih) */
+        .psi-stripe {
+            background: repeating-linear-gradient(
+                -45deg,
+                #e11d48,
+                #e11d48 16px,
+                #0f172a 16px,
+                #0f172a 32px,
+                #ffffff 32px,
+                #ffffff 36px
+            );
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
     </style>
 </head>
 <body class="text-slate-800">
+
+   <!-- WELCOME SCREEN & LOGIN OVERLAY -->
+    <div id="welcomeOverlay" class="fixed inset-0 z-50 bg-white flex flex-col justify-between overflow-hidden transition-opacity duration-500">
+        
+        <!-- Konten Tengah (Background Putih Bersih) -->
+        <div class="flex-1 flex items-center justify-center p-6">
+           <div id="loginBox" class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-black overflow-hidden">
+                
+                <!-- Bagian Atas Kartu & Logo PSI -->
+                <div class="pt-8 pb-6 px-7 text-center bg-white">
+                    <div class="w-28 h-28 bg-white rounded-2xl p-3 mx-auto shadow-md border border-slate-900 flex items-center justify-center mb-4">
+                        <img src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png" 
+                             alt="Logo PSI" 
+                             class="w-full h-full object-contain"
+                             onerror="this.onerror=null; this.src='https://github.com/yefryZA/Partai-PSI/blob/main/logo_psi.png?raw=true';">
+                    </div>
+                    <h2 class="text-xl font-black tracking-wide uppercase text-slate-900">PARTAI SOLIDARITAS INDONESIA</h2>
+                    <p class="text-xs font-extrabold text-rose-600 tracking-widest uppercase mt-1">DPD KOTA CILEGON</p>
+                </div>
+
+                <!-- Garis Pemisah Tipis -->
+                <div class="h-px w-full bg-slate-100"></div>
+
+                <!-- Form Password Masuk -->
+                <form id="welcomeLoginForm" class="p-7 pt-6 space-y-4 bg-white">
+                    <div class="text-center mb-2">
+                        <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">Dashboard Monitoring Data</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Masukkan password administrator untuk membuka layar penuh</p>
+                    </div>
+
+                    <div>
+                        <label for="dashboardPassInput" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                            Password Akses
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-3 text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="dashboardPassInput" required placeholder="Masukkan password..."
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:border-rose-600">
+                            <button type="button" onclick="togglePassVisibility()" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600">
+                                <i id="eyeIcon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <p id="loginErrorMsg" class="hidden text-xs font-bold text-red-600 mt-1.5">
+                            <i class="fa-solid fa-circle-exclamation mr-1"></i> Password salah! Silakan coba lagi.
+                        </p>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 bg-gradient-to-r from-rose-700 to-red-600 hover:from-rose-800 hover:to-red-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2 text-sm tracking-wide">
+                        <span>MASUK DASHBOARD</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- LIS BAWAH UJUNG KIRI MENTOK KANAN (Merah -> Jeda Putih -> Hitam Lebih Besar) -->
+        <div class="w-full shrink-0">
+            <!-- Lis Merah -->
+            <div class="w-full h-3 bg-rose-600"></div>
+            <!-- Jeda Warna Putih -->
+            <div class="w-full h-1 bg-white"></div>
+            <!-- Lis Hitam (Lebih Besar dari yang Merah) -->
+            <div class="w-full h-7 bg-black"></div>
+        </div>
+
+    </div>
 
     <!-- TOP NAVBAR -->
     <header class="bg-gradient-to-r from-rose-800 via-rose-700 to-red-600 text-white shadow-lg sticky top-0 z-30">
@@ -375,7 +460,7 @@
         filterKelurahan.addEventListener('change', applyFilters);
         filterStatus.addEventListener('change', applyFilters);
 
-     // Monitor Koneksi
+        // Monitor Koneksi
         onValue(ref(db, ".info/connected"), (snap) => {
             const dot = document.getElementById('connDot');
             const text = document.getElementById('connText');
@@ -798,16 +883,71 @@
                 btn.innerHTML = originalHtml;
             }
         };
-    </script>
-    
-<script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then((reg) => console.log('SW Dashboard aktif:', reg.scope))
-                    .catch((err) => console.error('SW gagal:', err));
-            });
+        
+        // ==========================================
+        // WELCOME SCREEN, PASSWORD & AUTO FULLSCREEN
+        // ==========================================
+        const PASSWORD_DASHBOARD = "psicilegon2026"; // <-- Silakan ganti password di sini sesuai keinginan
+
+        const welcomeOverlay = document.getElementById('welcomeOverlay');
+        const welcomeLoginForm = document.getElementById('welcomeLoginForm');
+        const dashboardPassInput = document.getElementById('dashboardPassInput');
+        const loginErrorMsg = document.getElementById('loginErrorMsg');
+        const loginBox = document.getElementById('loginBox');
+
+       
+        // Toggle lihat/sembunyikan password
+        window.togglePassVisibility = () => {
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (dashboardPassInput.type === 'password') {
+                dashboardPassInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                dashboardPassInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        };
+
+        // Fungsi masuk mode layar penuh (Fullscreen)
+        function triggerFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => {});
+            } else if (elem.webkitRequestFullscreen) { /* Safari */
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) { /* IE11 */
+                elem.msRequestFullscreen();
+            }
         }
+
+        // Proses saat tombol MASUK diklik
+        welcomeLoginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const inputVal = dashboardPassInput.value;
+
+            if (inputVal === PASSWORD_DASHBOARD) {
+                loginErrorMsg.classList.add('hidden');
+                sessionStorage.setItem('psi_dashboard_unlocked', 'true');
+                
+                // Langsung aktifkan Fullscreen saat klik Masuk
+                triggerFullscreen();
+
+                // Animasi hilangkan Welcome Screen
+                welcomeOverlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    welcomeOverlay.style.display = 'none';
+                }, 500);
+            } else {
+                // Jika password salah, tampilkan pesan & getarkan kotak login
+                loginErrorMsg.classList.remove('hidden');
+                loginBox.classList.remove('animate-shake');
+                void loginBox.offsetWidth; // trigger reflow
+                loginBox.classList.add('animate-shake');
+                dashboardPassInput.value = '';
+                dashboardPassInput.focus();
+            }
+        });
+
     </script>
 </body>
 </html>
