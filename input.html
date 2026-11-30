@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Input PSI Cilegon">
     
-    <!-- App Icons (Menggunakan Logo PSI dari GitHub Anda) -->
+    <!-- App Icons -->
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png">
     <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png">
 
@@ -27,7 +27,6 @@
             background-color: #f3f4f6;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Custom Checkbox Styling agar nyaman ditekan di layar HP */
         .check-card input:checked + div {
             border-color: #e11d48;
             background-color: #fff1f2;
@@ -49,7 +48,7 @@
 </head>
 <body class="pb-16">
 
-    <!-- WELCOME SCREEN & PASSWORD OVERLAY (MOBILE PWA) -->
+    <!-- WELCOME SCREEN & FIREBASE AUTH OVERLAY (MOBILE PWA) -->
     <div id="welcomeInputOverlay" class="fixed inset-0 z-50 bg-white flex flex-col justify-between overflow-hidden transition-opacity duration-300">
         
         <!-- Konten Tengah -->
@@ -71,13 +70,23 @@
                 <!-- Garis Pemisah Tipis -->
                 <div class="h-px w-full bg-slate-200"></div>
 
-                <!-- Form Password Petugas -->
-                <form id="mobileLoginForm" class="p-6 pt-5 space-y-4 bg-white">
+                <!-- Form Login Email & Password Petugas -->
+                <form id="mobileLoginForm" class="p-6 pt-5 space-y-3.5 bg-white">
                     <div class="text-center">
                         <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Aplikasi Input Data Lapangan</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Masukkan password petugas untuk mulai mendata</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Masuk dengan akun petugas terdaftar</p>
                     </div>
 
+                    <!-- Input Email -->
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-3 text-slate-400 text-sm">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input type="email" id="mobileEmailInput" required placeholder="Email petugas..."
+                            class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:border-rose-600">
+                    </div>
+
+                    <!-- Input Password -->
                     <div>
                         <div class="relative">
                             <span class="absolute left-3.5 top-3 text-slate-400 text-sm">
@@ -90,20 +99,20 @@
                             </button>
                         </div>
                         <p id="mobileLoginError" class="hidden text-xs font-bold text-red-600 mt-1.5 text-center">
-                            <i class="fa-solid fa-circle-exclamation mr-1"></i> Password salah!
+                            <i class="fa-solid fa-circle-exclamation mr-1"></i> <span id="mobileLoginErrorText">Email atau password salah!</span>
                         </p>
                     </div>
 
-                    <button type="submit"
+                    <button type="submit" id="mobileLoginSubmitBtn"
                         class="w-full py-3 bg-gradient-to-r from-rose-700 to-red-600 active:scale-[0.98] text-white font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm tracking-wide">
-                        <span>MASUK APLIKASI</span>
+                        <span id="mobileLoginBtnText">MASUK APLIKASI</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </form>
             </div>
         </div>
 
-        <!-- LIS BAWAH UJUNG KIRI MENTOK KANAN (Merah -> Jeda Putih -> Hitam Lebih Besar) -->
+        <!-- LIS BAWAH UJUNG KIRI MENTOK KANAN -->
         <div class="w-full shrink-0">
             <div class="w-full h-2.5 bg-rose-600"></div>
             <div class="w-full h-1.5 bg-white"></div>
@@ -112,7 +121,7 @@
 
     </div>
 
- <!-- HEADER -->
+    <!-- HEADER -->
     <header class="bg-gradient-to-r from-rose-700 to-red-600 text-white sticky top-0 z-30 shadow-md">
         <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -127,9 +136,14 @@
                     <p class="text-xs text-rose-100 font-medium">DPD Kota Cilegon • Mobile Input</p>
                 </div>
             </div>
-            <div id="connectionStatus" class="flex items-center space-x-1.5 bg-rose-800/60 px-2.5 py-1 rounded-full text-[11px] shrink-0">
-                <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" id="statusDot"></span>
-                <span id="statusText">Menghubungkan...</span>
+            <div class="flex items-center space-x-1.5 shrink-0">
+                <div id="connectionStatus" class="flex items-center space-x-1.5 bg-rose-800/60 px-2.5 py-1 rounded-full text-[11px]">
+                    <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" id="statusDot"></span>
+                    <span id="statusText">Online</span>
+                </div>
+                <button type="button" id="logoutMobileBtn" title="Keluar Akun" class="bg-rose-900/70 hover:bg-rose-950 px-2.5 py-1 rounded-full text-[11px] font-semibold">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -171,7 +185,7 @@
             <form id="kaderForm" class="space-y-4">
                 <input type="hidden" id="editId" value="">
 
-        <!-- Nama Petugas (Dropdown Utama) -->
+                <!-- Nama Petugas (Dropdown Utama) -->
                 <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
                     <label for="petugasInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
                         Nama Petugas Penginput <span class="text-rose-600">*</span>
@@ -183,7 +197,7 @@
                     </select>
                 </div>
 
-                <!-- Nama Lengkap (Otomatis HURUF BESAR & Arial Black Hitam) -->
+                <!-- Nama Lengkap -->
                 <div>
                     <label for="namaInput" class="block text-sm font-semibold text-gray-700 mb-1">
                         Nama Lengkap <span class="text-rose-600">*</span>
@@ -224,7 +238,6 @@
                         <label class="block text-sm font-semibold text-gray-700">
                             Kelengkapan Berkas
                         </label>
-                        <!-- Preview Indikator Warna Real-time -->
                         <span id="liveStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300">
                             Status: MERAH (0/4)
                         </span>
@@ -311,10 +324,11 @@
         <span id="toastMsg">Data berhasil disimpan!</span>
     </div>
 
-    <!-- FIREBASE & APPLICATION SCRIPT -->
+    <!-- FIREBASE AUTH, DATABASE & APPLICATION SCRIPT -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getDatabase, ref, push, set, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
         // Konfigurasi Firebase Anda
         const firebaseConfig = {
@@ -331,41 +345,82 @@
         // Inisialisasi Firebase
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
+        const auth = getAuth(app);
         const kaderRef = ref(db, 'psi_cilegon/data_kader');
+
+        // Elemen Login & Auth
+        const welcomeInputOverlay = document.getElementById('welcomeInputOverlay');
+        const mobileLoginForm = document.getElementById('mobileLoginForm');
+        const mobileEmailInput = document.getElementById('mobileEmailInput');
+        const mobilePassInput = document.getElementById('mobilePassInput');
+        const mobileLoginError = document.getElementById('mobileLoginError');
+        const mobileLoginErrorText = document.getElementById('mobileLoginErrorText');
+        const mobileLoginBox = document.getElementById('mobileLoginBox');
+        const toggleMobilePassBtn = document.getElementById('toggleMobilePassBtn');
+        const mobileEyeIcon = document.getElementById('mobileEyeIcon');
+        const mobileLoginSubmitBtn = document.getElementById('mobileLoginSubmitBtn');
+        const mobileLoginBtnText = document.getElementById('mobileLoginBtnText');
+        const logoutMobileBtn = document.getElementById('logoutMobileBtn');
+
+        // Toggle tampil/sembunyi password
+        toggleMobilePassBtn.addEventListener('click', () => {
+            if (mobilePassInput.type === 'password') {
+                mobilePassInput.type = 'text';
+                mobileEyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                mobilePassInput.type = 'password';
+                mobileEyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        // Proses Login dengan Firebase Authentication
+        mobileLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = mobileEmailInput.value.trim();
+            const password = mobilePassInput.value;
+
+            mobileLoginSubmitBtn.disabled = true;
+            mobileLoginBtnText.textContent = "MEMERIKSA AKUN...";
+            mobileLoginError.classList.add('hidden');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                // Sesi otomatis ditangani oleh onAuthStateChanged di bawah
+            } catch (error) {
+                console.error("Auth Error:", error.code);
+                mobileLoginErrorText.textContent = "Email atau password tidak sesuai!";
+                mobileLoginError.classList.remove('hidden');
+                mobileLoginBox.classList.remove('animate-shake');
+                void mobileLoginBox.offsetWidth;
+                mobileLoginBox.classList.add('animate-shake');
+                mobilePassInput.value = '';
+                mobilePassInput.focus();
+            } finally {
+                mobileLoginSubmitBtn.disabled = false;
+                mobileLoginBtnText.textContent = "MASUK APLIKASI";
+            }
+        });
+
+        // Tombol Keluar Akun (Logout)
+        logoutMobileBtn.addEventListener('click', async () => {
+            if (confirm("Keluar dari sesi petugas?")) {
+                await signOut(auth);
+            }
+        });
 
         // Data Resmi 8 Kecamatan & 43 Kelurahan di Kota Cilegon
         const wilayahCilegon = {
-            "Cibeber": [
-                "Bulakan", "Cibeber", "Cikerai", "Kalitimbang", "Karangasem", "Kedaleman"
-            ],
-            "Cilegon": [
-                "Bagendung", "Bendungan", "Ciwaduk", "Ketileng", "Sukmajaya"
-            ],
-            "Citangkil": [
-                "Citangkil", "Deringo", "Kebonsari", "Lebakdenok", "Samangraya", "Tamanbaru", "Warnasari"
-            ],
-            "Ciwandan": [
-                "Banjar Negara", "Gunungsugih", "Kepuh", "Kubangsari", "Randakari", "Tegalratu"
-            ],
-            "Gerogol": [
-                "Gerem", "Grogol", "Kotasari", "Rawa Arum"
-            ],
-            "Jombang": [
-                "Gedong Dalem", "Jombang Wetan", "Masigit", "Panggung Rawi", "Sukmajaya"
-            ],
-            "Pulomerak": [
-                "Lebak Gede", "Mekarsari", "Suralaya", "Tamansari"
-            ],
-            "Purwakarta": [
-                "Kebondalem", "Kotabumi", "Pabean", "Purwakarta", "Ramanuju", "Tegal Bunder"
-            ]
+            "Cibeber": ["Bulakan", "Cibeber", "Cikerai", "Kalitimbang", "Karangasem", "Kedaleman"],
+            "Cilegon": ["Bagendung", "Bendungan", "Ciwaduk", "Ketileng"],
+            "Citangkil": ["Citangkil", "Deringo", "Kebonsari", "Lebakdenok", "Samangraya", "Tamanbaru", "Warnasari"],
+            "Ciwandan": ["Banjar Negara", "Gunungsugih", "Kepuh", "Kubangsari", "Randakari", "Tegalratu"],
+            "Gerogol": ["Gerem", "Grogol", "Kotasari", "Rawa Arum"],
+            "Jombang": ["Gedong Dalem", "Jombang Wetan", "Masigit", "Panggung Rawi", "Sukmajaya"],
+            "Pulomerak": ["Lebak Gede", "Mekarsari", "Suralaya", "Tamansari"],
+            "Purwakarta": ["Kebondalem", "Kotabumi", "Pabean", "Purwakarta", "Ramanuju", "Tegal Bunder"]
         };
-        // Catatan: Kelurahan Sukmajaya secara administratif berada di Kecamatan Jombang. 
-        // Koreksi akurat daftar kelurahan Kec. Cilegon & Kec. Jombang:
-        wilayahCilegon["Cilegon"] = ["Bagendung", "Bendungan", "Ciwaduk", "Ketileng"];
-        wilayahCilegon["Jombang"] = ["Gedong Dalem", "Jombang Wetan", "Masigit", "Panggung Rawi", "Sukmajaya"];
 
-        // Elemen DOM
+        // Elemen DOM Utama
         const kecamatanSelect = document.getElementById('kecamatanSelect');
         const kelurahanSelect = document.getElementById('kelurahanSelect');
         const namaInput = document.getElementById('namaInput');
@@ -387,6 +442,7 @@
         const duplicateWarning = document.getElementById('duplicateWarning');
 
         let allDataList = [];
+        let dataListenerActive = false;
 
         // 1. Isi Dropdown Kecamatan saat halaman dimuat
         Object.keys(wilayahCilegon).sort().forEach(kec => {
@@ -396,13 +452,12 @@
             kecamatanSelect.appendChild(opt);
         });
 
-      // Muat nama petugas dari LocalStorage jika pernah dipilih, default tetap Khaidir Ali
-const savedPetugas = localStorage.getItem('psi_petugas_nama');
-if (savedPetugas && (savedPetugas === "Khaidir Ali" || savedPetugas === "Ichsan Ramadhan")) {
-    petugasInput.value = savedPetugas;
-} else {
-    petugasInput.value = "Khaidir Ali";
-}
+        const savedPetugas = localStorage.getItem('psi_petugas_nama');
+        if (savedPetugas && (savedPetugas === "Khaidir Ali" || savedPetugas === "Ichsan Ramadhan")) {
+            petugasInput.value = savedPetugas;
+        } else {
+            petugasInput.value = "Khaidir Ali";
+        }
 
         // 2. Event Dropdown Berjenjang (Kecamatan -> Kelurahan)
         kecamatanSelect.addEventListener('change', function() {
@@ -463,12 +518,12 @@ if (savedPetugas && (savedPetugas === "Khaidir Ali" || savedPetugas === "Ichsan 
             chk.addEventListener('change', updateLiveBadge);
         });
 
-       // 4. Cek Duplikat Nama & Paksa Huruf Besar saat mengetik
-namaInput.addEventListener('input', function() {
-    this.value = this.value.toUpperCase();
-    checkDuplicateName();
-});
-kelurahanSelect.addEventListener('change', checkDuplicateName);
+        // 4. Cek Duplikat Nama & Paksa Huruf Besar saat mengetik
+        namaInput.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+            checkDuplicateName();
+        });
+        kelurahanSelect.addEventListener('change', checkDuplicateName);
 
         function checkDuplicateName() {
             const currentId = editIdInput.value;
@@ -507,18 +562,41 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
             }
         });
 
-        // 6. Dengarkan Perubahan Data Real-time dari Firebase
-        onValue(kaderRef, (snapshot) => {
-            allDataList = [];
-            snapshot.forEach((childSnapshot) => {
-                allDataList.push({
-                    id: childSnapshot.key,
-                    ...childSnapshot.val()
+        // 6. Dengarkan Perubahan Data Real-time Setelah Login Sukses
+        function startDataSync() {
+            if (dataListenerActive) return;
+            dataListenerActive = true;
+
+            onValue(kaderRef, (snapshot) => {
+                allDataList = [];
+                snapshot.forEach((childSnapshot) => {
+                    allDataList.push({
+                        id: childSnapshot.key,
+                        ...childSnapshot.val()
+                    });
                 });
+                allDataList.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+                renderSearchResults(searchInput.value);
+            }, (error) => {
+                console.error("Gagal membaca data:", error);
+                searchResultsContainer.innerHTML = `<p class="text-xs text-red-500 text-center py-3">Akses ditolak. Silakan login ulang.</p>`;
             });
-            // Urutkan dari yang terbaru diupdate/diinput
-            allDataList.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
-            renderSearchResults(searchInput.value);
+        }
+
+        // Pantau Status Login Firebase Auth
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                welcomeInputOverlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    welcomeInputOverlay.style.display = 'none';
+                }, 300);
+                startDataSync();
+            } else {
+                welcomeInputOverlay.style.display = 'flex';
+                setTimeout(() => {
+                    welcomeInputOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                }, 10);
+            }
         });
 
         // 7. Render Hasil Pencarian
@@ -542,7 +620,6 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
                 return;
             }
 
-            // Jika kolom pencarian kosong, tampilkan 5 data terakhir yang diinput sebagai referensi cepat
             const filtered = query === '' 
                 ? allDataList.slice(0, 5) 
                 : allDataList.filter(item => 
@@ -599,7 +676,6 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
                     </div>
                 `;
 
-                // Klik kartu untuk memuat data ke Form (Quick Update)
                 card.addEventListener('click', () => loadDataToEdit(item));
                 searchResultsContainer.appendChild(card);
             });
@@ -625,7 +701,6 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
             cancelEditBtn.classList.remove('hidden');
             duplicateWarning.classList.add('hidden');
 
-            // Scroll halus ke form
             document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
         }
 
@@ -634,7 +709,6 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
         function resetForm() {
             editIdInput.value = '';
             namaInput.value = '';
-            // Kecamatan & Kelurahan sengaja tidak di-reset agar petugas lapangan di 1 kelurahan tidak perlu memilih ulang berkali-kali
             chkKta.checked = false;
             chkSpa.checked = false;
             chkFoto.checked = false;
@@ -653,7 +727,7 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
         kaderForm.addEventListener('submit', async function(e) {
             e.preventDefault();
 
-           const petugas = petugasInput.value;
+            const petugas = petugasInput.value;
             const nama = namaInput.value.trim().toUpperCase();
             const kecamatan = kecamatanSelect.value;
             const kelurahan = kelurahanSelect.value;
@@ -663,7 +737,6 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
                 return;
             }
 
-            // Simpan nama petugas di HP
             localStorage.setItem('psi_petugas_nama', petugas);
 
             const kta = chkKta.checked;
@@ -680,7 +753,7 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
                 spa: spa,
                 foto: foto,
                 video: video,
-                status_warna: statusObj.status, // 'hijau', 'kuning', atau 'merah'
+                status_warna: statusObj.status,
                 jumlah_centang: statusObj.count,
                 petugas: petugas,
                 updated_at: Date.now()
@@ -692,12 +765,10 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
             try {
                 const editId = editIdInput.value;
                 if (editId) {
-                    // Update data yang sudah ada
                     const itemRef = ref(db, `psi_cilegon/data_kader/${editId}`);
                     await update(itemRef, payload);
                     showToast("Data berhasil diperbarui!");
                 } else {
-                    // Tambah data baru
                     payload.created_at = Date.now();
                     const newRef = push(kaderRef);
                     await set(newRef, payload);
@@ -706,7 +777,7 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
                 resetForm();
             } catch (error) {
                 console.error("Error Firebase:", error);
-                alert("Gagal menyimpan data. Pastikan koneksi internet aktif dan Rules Firebase mengizinkan write.");
+                alert("Gagal menyimpan data. Pastikan Anda sudah login dengan akun petugas yang sah.");
             } finally {
                 submitBtn.disabled = false;
                 if (!editIdInput.value) {
@@ -715,7 +786,7 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
             }
         });
 
- function showToast(message) {
+        function showToast(message) {
             const toast = document.getElementById('toast');
             document.getElementById('toastMsg').textContent = message;
             toast.classList.remove('opacity-0');
@@ -723,52 +794,6 @@ kelurahanSelect.addEventListener('change', checkDuplicateName);
                 toast.classList.add('opacity-0');
             }, 3000);
         }
-    </script>
-
-    <!-- Logika Welcome Screen & Password Input HP -->
-    <script>
-        const PASSWORD_INPUT_HP = "psicilegon2026"; // <-- Silakan ganti password petugas di sini
-
-        const welcomeInputOverlay = document.getElementById('welcomeInputOverlay');
-        const mobileLoginForm = document.getElementById('mobileLoginForm');
-        const mobilePassInput = document.getElementById('mobilePassInput');
-        const mobileLoginError = document.getElementById('mobileLoginError');
-        const mobileLoginBox = document.getElementById('mobileLoginBox');
-        const toggleMobilePassBtn = document.getElementById('toggleMobilePassBtn');
-        const mobileEyeIcon = document.getElementById('mobileEyeIcon');
-
-   
-        // Toggle tampil/sembunyi password
-        toggleMobilePassBtn.addEventListener('click', () => {
-            if (mobilePassInput.type === 'password') {
-                mobilePassInput.type = 'text';
-                mobileEyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                mobilePassInput.type = 'password';
-                mobileEyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        });
-
-        // Verifikasi saat tombol MASUK APLIKASI ditekan
-        mobileLoginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (mobilePassInput.value === PASSWORD_INPUT_HP) {
-                mobileLoginError.classList.add('hidden');
-                localStorage.setItem('psi_input_unlocked', 'true');
-                
-                welcomeInputOverlay.classList.add('opacity-0', 'pointer-events-none');
-                setTimeout(() => {
-                    welcomeInputOverlay.style.display = 'none';
-                }, 300);
-            } else {
-                mobileLoginError.classList.remove('hidden');
-                mobileLoginBox.classList.remove('animate-shake');
-                void mobileLoginBox.offsetWidth;
-                mobileLoginBox.classList.add('animate-shake');
-                mobilePassInput.value = '';
-                mobilePassInput.focus();
-            }
-        });    
     </script>
 
     <!-- Registrasi Service Worker untuk PWA -->
