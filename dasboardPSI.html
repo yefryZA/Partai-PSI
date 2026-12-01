@@ -509,7 +509,16 @@
                     });
                 });
 
-                rawData.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+               // Urutkan otomatis berdasarkan Kecamatan (A-Z) -> Kelurahan (A-Z) -> Nama Kader (A-Z)
+                rawData.sort((a, b) => {
+                    const kecCompare = (a.kecamatan || '').localeCompare(b.kecamatan || '', 'id');
+                    if (kecCompare !== 0) return kecCompare;
+
+                    const kelCompare = (a.kelurahan || '').localeCompare(b.kelurahan || '', 'id');
+                    if (kelCompare !== 0) return kelCompare;
+
+                    return (a.nama || '').localeCompare(b.nama || '', 'id');
+                });
                 updateStatsAndSummary();
                 applyFilters();
             }, (error) => {
