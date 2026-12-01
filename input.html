@@ -313,7 +313,7 @@
             </form>
         </section>
 
-        <!-- Keterangan Warna -->
+    <!-- Keterangan Warna -->
         <div class="bg-white rounded-xl p-3.5 border border-gray-200 text-xs text-gray-600 space-y-1.5">
             <p class="font-bold text-gray-700 mb-1">Keterangan Indikator Warna:</p>
             <div class="flex items-center space-x-2">
@@ -322,11 +322,11 @@
             </div>
             <div class="flex items-center space-x-2">
                 <span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block"></span>
-                <span><strong>Kuning:</strong> Belum lengkap (1 - 3 checklist terpenuhi)</span>
+                <span><strong>Kuning:</strong> Setengah jalan (2 - 3 checklist terpenuhi)</span>
             </div>
             <div class="flex items-center space-x-2">
                 <span class="w-3.5 h-3.5 rounded-full bg-red-500 inline-block"></span>
-                <span><strong>Merah:</strong> Belum ada berkas (0 checklist)</span>
+                <span><strong>Merah:</strong> Kurang (0 - 1 checklist terpenuhi)</span>
             </div>
         </div>
 
@@ -639,12 +639,12 @@
             }
         });
 
-        // 3. Hitung Status Warna Otomatis
+      // 3. Hitung Status Warna Otomatis
         function calculateStatus(kta, spa, foto, video) {
             const count = [kta, spa, foto, video].filter(Boolean).length;
             if (count === 4) return { status: 'hijau', label: 'HIJAU (4/4)', count };
-            if (count > 0) return { status: 'kuning', label: `KUNING (${count}/4)`, count };
-            return { status: 'merah', label: 'MERAH (0/4)', count };
+            if (count >= 2) return { status: 'kuning', label: `KUNING (${count}/4)`, count };
+            return { status: 'merah', label: `MERAH (${count}/4)`, count };
         }
 
         function updateLiveBadge() {
