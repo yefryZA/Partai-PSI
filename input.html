@@ -210,26 +210,40 @@
                     </p>
                 </div>
 
-                <!-- Dropdown Kecamatan Kota Cilegon -->
+              <!-- Pemilih Kecamatan Modern (Popup Trigger) -->
                 <div>
-                    <label for="kecamatanSelect" class="block text-sm font-semibold text-gray-700 mb-1">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
                         Kecamatan (Kota Cilegon) <span class="text-rose-600">*</span>
                     </label>
-                    <select id="kecamatanSelect" required
-                        class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-                        <option value="">-- Pilih Kecamatan --</option>
-                    </select>
+                    <input type="hidden" id="kecamatanSelect" value="">
+                    <button type="button" id="openKecModalBtn"
+                        class="w-full px-3.5 py-3 border-2 border-gray-200 hover:border-rose-400 active:scale-[0.99] rounded-xl text-sm bg-white flex items-center justify-between transition-all shadow-2xs">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                            </span>
+                            <span id="kecamatanDisplayText" class="font-medium text-gray-400">Ketuk untuk pilih Kecamatan...</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-400 text-xs"></i>
+                    </button>
                 </div>
 
-                <!-- Dropdown Kelurahan Kota Cilegon -->
+                <!-- Pemilih Kelurahan Modern (Popup Trigger) -->
                 <div>
-                    <label for="kelurahanSelect" class="block text-sm font-semibold text-gray-700 mb-1">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
                         Kelurahan <span class="text-rose-600">*</span>
                     </label>
-                    <select id="kelurahanSelect" required disabled
-                        class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm bg-gray-100 text-gray-500 focus:outline-none focus:ring-2 focus:ring-rose-500">
-                        <option value="">-- Pilih Kecamatan Terlebih Dahulu --</option>
-                    </select>
+                    <input type="hidden" id="kelurahanSelect" value="">
+                    <button type="button" id="openKelModalBtn" disabled
+                        class="w-full px-3.5 py-3 border-2 border-gray-200 rounded-xl text-sm bg-gray-100 text-gray-400 flex items-center justify-between transition-all cursor-not-allowed">
+                        <div class="flex items-center space-x-2.5">
+                            <span id="kelIconBox" class="w-7 h-7 rounded-lg bg-gray-200 text-gray-400 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <span id="kelurahanDisplayText" class="font-medium">Pilih Kecamatan terlebih dahulu</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                    </button>
                 </div>
 
                 <!-- Checklist Kelengkapan -->
@@ -317,6 +331,40 @@
         </div>
 
     </main>
+
+    <!-- POPUP MODAL PILIH KECAMATAN & KELURAHAN -->
+    <div id="wilayahModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border-t-2 sm:border-2 border-slate-900 overflow-hidden flex flex-col max-h-[82vh]">
+            
+            <!-- Garis Handle Mobile -->
+            <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mt-2.5 sm:hidden"></div>
+
+            <!-- Header Modal -->
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 id="wilayahModalTitle" class="font-extrabold text-slate-900 text-base">Pilih Kecamatan</h3>
+                    <p id="wilayahModalSubtitle" class="text-xs text-slate-500">Kota Cilegon • 8 Kecamatan</p>
+                </div>
+                <button type="button" id="closeWilayahModalBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Kolom Cari Cepat di dalam Popup -->
+            <div class="px-5 pt-3 pb-2 bg-slate-50/70">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" id="wilayahSearchInput" placeholder="Cari nama wilayah..."
+                        class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+            </div>
+
+            <!-- Daftar Pilihan Grid / List -->
+            <div id="wilayahOptionsGrid" class="p-5 pt-3 grid grid-cols-2 gap-2.5 overflow-y-auto">
+                <!-- Diisi otomatis via JavaScript -->
+            </div>
+        </div>
+    </div>
 
     <!-- Toast Notifikasi -->
     <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center space-x-2">
@@ -444,54 +492,152 @@
         let allDataList = [];
         let dataListenerActive = false;
 
-        // 1. Isi Dropdown Kecamatan saat halaman dimuat
-        Object.keys(wilayahCilegon).sort().forEach(kec => {
-            const opt = document.createElement('option');
-            opt.value = kec;
-            opt.textContent = kec;
-            kecamatanSelect.appendChild(opt);
-        });
+// ========================================================
+        // 1 & 2. LOGIKA POPUP MODERN KECAMATAN & KELURAHAN
+        // ========================================================
+        const openKecModalBtn = document.getElementById('openKecModalBtn');
+        const openKelModalBtn = document.getElementById('openKelModalBtn');
+        const kecamatanDisplayText = document.getElementById('kecamatanDisplayText');
+        const kelurahanDisplayText = document.getElementById('kelurahanDisplayText');
+        const kelIconBox = document.getElementById('kelIconBox');
 
-        const savedPetugas = localStorage.getItem('psi_petugas_nama');
-        if (savedPetugas && (savedPetugas === "Khaidir Ali" || savedPetugas === "Ichsan Ramadhan")) {
-            petugasInput.value = savedPetugas;
-        } else {
-            petugasInput.value = "Khaidir Ali";
+        const wilayahModal = document.getElementById('wilayahModal');
+        const wilayahModalTitle = document.getElementById('wilayahModalTitle');
+        const wilayahModalSubtitle = document.getElementById('wilayahModalSubtitle');
+        const wilayahSearchInput = document.getElementById('wilayahSearchInput');
+        const wilayahOptionsGrid = document.getElementById('wilayahOptionsGrid');
+        const closeWilayahModalBtn = document.getElementById('closeWilayahModalBtn');
+
+        let currentModalMode = 'kecamatan'; // 'kecamatan' atau 'kelurahan'
+
+        function openWilayahPopup(mode) {
+            currentModalMode = mode;
+            wilayahSearchInput.value = '';
+            
+            if (mode === 'kecamatan') {
+                wilayahModalTitle.textContent = "Pilih Kecamatan";
+                wilayahModalSubtitle.textContent = "Kota Cilegon • 8 Kecamatan";
+                renderWilayahOptions(Object.keys(wilayahCilegon).sort());
+            } else {
+                const selectedKec = kecamatanSelect.value;
+                if (!selectedKec || !wilayahCilegon[selectedKec]) return;
+                wilayahModalTitle.textContent = `Kelurahan di ${selectedKec}`;
+                wilayahModalSubtitle.textContent = `Tersedia ${wilayahCilegon[selectedKec].length} Kelurahan`;
+                renderWilayahOptions(wilayahCilegon[selectedKec].sort());
+            }
+
+            wilayahModal.classList.remove('hidden');
+     }
+
+        function closeWilayahPopup() {
+            wilayahModal.classList.add('hidden');
         }
 
-        // 2. Event Dropdown Berjenjang (Kecamatan -> Kelurahan)
-        kecamatanSelect.addEventListener('change', function() {
-            populateKelurahan(this.value);
-            checkDuplicateName();
-        });
+        function renderWilayahOptions(items) {
+            const query = wilayahSearchInput.value.trim().toLowerCase();
+            const filtered = items.filter(name => name.toLowerCase().includes(query));
+            const activeVal = currentModalMode === 'kecamatan' ? kecamatanSelect.value : kelurahanSelect.value;
 
-        function populateKelurahan(kecamatan, selectedKelurahan = "") {
-            kelurahanSelect.innerHTML = '';
-            if (!kecamatan || !wilayahCilegon[kecamatan]) {
-                kelurahanSelect.disabled = true;
-                kelurahanSelect.classList.add('bg-gray-100', 'text-gray-500');
-                kelurahanSelect.classList.remove('bg-white', 'text-gray-900');
-                kelurahanSelect.innerHTML = '<option value="">-- Pilih Kecamatan Terlebih Dahulu --</option>';
+            wilayahOptionsGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                wilayahOptionsGrid.innerHTML = `<p class="col-span-2 text-center text-xs text-slate-400 py-6">Wilayah tidak ditemukan.</p>`;
                 return;
             }
 
-            kelurahanSelect.disabled = false;
-            kelurahanSelect.classList.remove('bg-gray-100', 'text-gray-500');
-            kelurahanSelect.classList.add('bg-white', 'text-gray-900');
+            filtered.forEach(name => {
+                const isSelected = name === activeVal;
+                const subInfo = currentModalMode === 'kecamatan' 
+                    ? `${wilayahCilegon[name].length} Kelurahan` 
+                    : `Kec. ${kecamatanSelect.value}`;
 
-            const defaultOpt = document.createElement('option');
-            defaultOpt.value = "";
-            defaultOpt.textContent = "-- Pilih Kelurahan --";
-            kelurahanSelect.appendChild(defaultOpt);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 text-left transition-all shadow-2xs'
+                    : 'p-3 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 bg-white text-left transition-all active:scale-[0.98]';
 
-            wilayahCilegon[kecamatan].sort().forEach(kel => {
-                const opt = document.createElement('option');
-                opt.value = kel;
-                opt.textContent = kel;
-                if (kel === selectedKelurahan) opt.selected = true;
-                kelurahanSelect.appendChild(opt);
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm ${isSelected ? 'text-rose-700' : 'text-slate-800'}">${name}</span>
+                        ${isSelected ? '<i class="fa-solid fa-circle-check text-rose-600 text-xs"></i>' : ''}
+                    </div>
+                    <div class="text-[11px] ${isSelected ? 'text-rose-500 font-semibold' : 'text-slate-400'} mt-0.5">${subInfo}</div>
+                `;
+
+                btn.addEventListener('click', () => {
+                    if (currentModalMode === 'kecamatan') {
+                        setKecamatanUI(name);
+                        populateKelurahan(name, ""); // Reset kelurahan saat ganti kecamatan
+                        checkDuplicateName();
+                        closeWilayahPopup();
+                        // Otomatis langsung buka popup Kelurahan agar petugas tidak perlu klik 2x!
+                        setTimeout(() => openWilayahPopup('kelurahan'), 180);
+                    } else {
+                        populateKelurahan(kecamatanSelect.value, name);
+                        checkDuplicateName();
+                        closeWilayahPopup();
+                    }
+                });
+
+                wilayahOptionsGrid.appendChild(btn);
             });
         }
+
+        function setKecamatanUI(kecamatan) {
+            kecamatanSelect.value = kecamatan;
+            if (kecamatan) {
+                kecamatanDisplayText.textContent = kecamatan;
+                kecamatanDisplayText.className = "font-bold text-slate-900";
+                openKecModalBtn.classList.add('border-slate-300');
+            } else {
+                kecamatanDisplayText.textContent = "Ketuk untuk pilih Kecamatan...";
+                kecamatanDisplayText.className = "font-medium text-gray-400";
+            }
+        }
+
+        // Tetap mempertahankan nama fungsi populateKelurahan agar fitur Edit Data otomatis kompatibel
+        function populateKelurahan(kecamatan, selectedKelurahan = "") {
+            setKecamatanUI(kecamatan);
+            kelurahanSelect.value = selectedKelurahan;
+
+            if (!kecamatan || !wilayahCilegon[kecamatan]) {
+                openKelModalBtn.disabled = true;
+                openKelModalBtn.className = "w-full px-3.5 py-3 border-2 border-gray-200 rounded-xl text-sm bg-gray-100 text-gray-400 flex items-center justify-between transition-all cursor-not-allowed";
+                kelIconBox.className = "w-7 h-7 rounded-lg bg-gray-200 text-gray-400 flex items-center justify-center text-xs";
+                kelurahanDisplayText.textContent = "Pilih Kecamatan terlebih dahulu";
+                kelurahanDisplayText.className = "font-medium";
+                return;
+            }
+
+            // Aktifkan tombol Kelurahan
+            openKelModalBtn.disabled = false;
+            openKelModalBtn.className = "w-full px-3.5 py-3 border-2 border-gray-200 hover:border-rose-400 active:scale-[0.99] rounded-xl text-sm bg-white flex items-center justify-between transition-all shadow-2xs cursor-pointer";
+            kelIconBox.className = "w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs";
+
+            if (selectedKelurahan) {
+                kelurahanDisplayText.textContent = selectedKelurahan;
+                kelurahanDisplayText.className = "font-bold text-slate-900";
+            } else {
+                kelurahanDisplayText.textContent = `Pilih Kelurahan di ${kecamatan}...`;
+                kelurahanDisplayText.className = "font-medium text-gray-400";
+            }
+        }
+
+        // Event Listeners Popup
+        openKecModalBtn.addEventListener('click', () => openWilayahPopup('kecamatan'));
+        openKelModalBtn.addEventListener('click', () => openWilayahPopup('kelurahan'));
+        closeWilayahModalBtn.addEventListener('click', closeWilayahPopup);
+        wilayahModal.addEventListener('click', (e) => {
+            if (e.target === wilayahModal) closeWilayahPopup();
+        });
+        wilayahSearchInput.addEventListener('input', () => {
+            if (currentModalMode === 'kecamatan') {
+                renderWilayahOptions(Object.keys(wilayahCilegon).sort());
+            } else {
+                renderWilayahOptions(wilayahCilegon[kecamatanSelect.value].sort());
+            }
+        });
 
         // 3. Hitung Status Warna Otomatis
         function calculateStatus(kta, spa, foto, video) {
