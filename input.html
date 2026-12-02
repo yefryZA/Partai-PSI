@@ -19,7 +19,7 @@
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-   
+    
     <!-- Font Tebal Gagah (Identik di Laptop & Semua HP) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +50,6 @@
         .animate-shake {
             animation: shake 0.4s ease-in-out;
         }
-
         /* Memaksa teks input tetap tebal hitam gagah di Laptop maupun HP */
     #namaInput,
     #petugasInput,
@@ -167,6 +166,22 @@
     </header>
 
     <main class="max-w-md mx-auto px-4 pt-4 space-y-5">
+
+     <!-- REKAP JUMLAH DATA REAL-TIME (COMPACT COLOR PILLS) -->
+        <section class="grid grid-cols-4 gap-2">
+            <div title="Total Data" class="bg-slate-900 text-white rounded-xl py-1.5 px-2 text-center shadow-xs">
+                <div id="mobileStatTotal" class="text-base font-black leading-none">0</div>
+            </div>
+            <div title="Hijau (4/4)" class="bg-emerald-600 text-white rounded-xl py-1.5 px-2 text-center shadow-xs">
+                <div id="mobileStatHijau" class="text-base font-black leading-none">0</div>
+            </div>
+            <div title="Kuning (2-3/4)" class="bg-amber-400 text-slate-900 rounded-xl py-1.5 px-2 text-center shadow-xs">
+                <div id="mobileStatKuning" class="text-base font-black leading-none">0</div>
+            </div>
+            <div title="Merah (0-1/4)" class="bg-red-600 text-white rounded-xl py-1.5 px-2 text-center shadow-xs">
+                <div id="mobileStatMerah" class="text-base font-black leading-none">0</div>
+            </div>
+        </section>
 
         <!-- BAGIAN 1: PENCARIAN NAMA YANG SUDAH TERDATA -->
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
@@ -731,20 +746,36 @@
             if (dataListenerActive) return;
             dataListenerActive = true;
 
-            onValue(kaderRef, (snapshot) => {
-                allDataList = [];
-                snapshot.forEach((childSnapshot) => {
-                    allDataList.push({
-                        id: childSnapshot.key,
-                        ...childSnapshot.val()
-                    });
+         onValue(kaderRef, (snapshot) => {
+            allDataList = [];
+            let countHijau = 0, countKuning = 0, countMerah = 0;
+
+            snapshot.forEach((childSnapshot) => {
+                const val = childSnapshot.val();
+                allDataList.push({
+                    id: childSnapshot.key,
+                    ...val
                 });
-                allDataList.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
-                renderSearchResults(searchInput.value);
-            }, (error) => {
-                console.error("Gagal membaca data:", error);
-                searchResultsContainer.innerHTML = `<p class="text-xs text-red-500 text-center py-3">Akses ditolak. Silakan login ulang.</p>`;
+
+                // Hitung status warna berkas
+                const c = [val.kta, val.spa, val.foto, val.video].filter(Boolean).length;
+                if (c === 4) countHijau++;
+                else if (c >= 2) countKuning++;
+                else countMerah++;
             });
+
+            allDataList.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+            renderSearchResults(searchInput.value);
+
+            // Update 4 kotak rekap statistik di atas form
+            document.getElementById('mobileStatTotal').textContent = allDataList.length;
+            document.getElementById('mobileStatHijau').textContent = countHijau;
+            document.getElementById('mobileStatKuning').textContent = countKuning;
+            document.getElementById('mobileStatMerah').textContent = countMerah;
+        }, (error) => {
+            console.error("Gagal membaca data:", error);
+            searchResultsContainer.innerHTML = `<p class="text-xs text-red-500 text-center py-3">Akses ditolak. Silakan login ulang.</p>`;
+        });
         }
 
         // Pantau Status Login Firebase Auth
