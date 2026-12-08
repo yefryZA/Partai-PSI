@@ -53,83 +53,49 @@
 </head>
 <body class="text-slate-800">
 
-   <!-- WELCOME SCREEN & FIREBASE AUTH OVERLAY (COMPACT 100% ZOOM) -->
-    <div id="welcomeOverlay" class="fixed inset-0 z-50 bg-white flex flex-col justify-between overflow-y-auto transition-opacity duration-500">
+    <!-- WELCOME SCREEN (TANPA PASSWORD - AUTO FULLSCREEN & LANDSCAPE DI HP) -->
+    <div id="welcomeOverlay" class="fixed inset-0 z-50 bg-white flex flex-col justify-between overflow-hidden transition-opacity duration-500">
         
         <!-- Konten Tengah -->
-        <div class="flex-1 flex items-center justify-center p-4">
-            <div id="loginBox" class="bg-white w-full max-w-sm rounded-2xl shadow-xl border-2 border-black overflow-hidden">
+        <div class="flex-1 flex items-center justify-center p-5">
+            <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border-2 border-black overflow-hidden text-center">
                 
                 <!-- Bagian Atas Kartu & Logo PSI -->
-                <div class="pt-5 pb-4 px-5 text-center bg-white">
-                    <div class="w-16 h-16 bg-white rounded-xl p-2 mx-auto shadow-sm border border-slate-900 flex items-center justify-center mb-2.5">
+                <div class="pt-7 pb-5 px-6 bg-white">
+                    <div class="w-20 h-20 bg-white rounded-2xl p-2 mx-auto shadow-sm border border-slate-900 flex items-center justify-center mb-3">
                         <img src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png" 
                              alt="Logo PSI" 
                              class="w-full h-full object-contain"
                              onerror="this.onerror=null; this.src='https://github.com/yefryZA/Partai-PSI/blob/main/logo_psi.png?raw=true';">
                     </div>
-                    <h2 class="text-base font-black tracking-wide uppercase text-slate-900 leading-tight">PARTAI SOLIDARITAS INDONESIA</h2>
-                    <p class="text-[11px] font-extrabold text-rose-600 tracking-widest uppercase mt-0.5">DPD KOTA CILEGON</p>
+                    <h2 class="text-lg font-black tracking-wide uppercase text-slate-900 leading-tight">PARTAI SOLIDARITAS INDONESIA</h2>
+                    <p class="text-[11px] font-extrabold text-rose-600 tracking-widest uppercase mt-1">DPD KOTA CILEGON</p>
                 </div>
 
                 <!-- Garis Pemisah Tipis -->
                 <div class="h-px w-full bg-slate-200"></div>
 
-                <!-- Form Login Administrator -->
-                <form id="welcomeLoginForm" class="p-5 pt-4 space-y-3 bg-white">
-                    <div class="text-center">
-                        <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Dashboard Monitoring Data</h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Masuk dengan akun administrator terdaftar</p>
-                    </div>
-
-                    <!-- Input Email Admin -->
+                <!-- Tombol Masuk Langsung -->
+                <div class="p-6 pt-5 bg-white space-y-4">
                     <div>
-                        <label for="dashboardEmailInput" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-                            Email Administrator
-                        </label>
-                        <div class="relative">
-                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs">
-                                <i class="fa-solid fa-envelope"></i>
-                            </span>
-                            <input type="email" id="dashboardEmailInput" required placeholder="Masukkan email admin..."
-                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:border-rose-600">
-                        </div>
+                        <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Dashboard Monitoring Data</h3>
+                        <p class="text-[11px] text-slate-500 mt-1">Tampilan otomatis layar penuh & landscape di HP</p>
                     </div>
 
-                    <!-- Input Password Admin -->
-                    <div>
-                        <label for="dashboardPassInput" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-                            Password Akses
-                        </label>
-                        <div class="relative">
-                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs">
-                                <i class="fa-solid fa-lock"></i>
-                            </span>
-                            <input type="password" id="dashboardPassInput" required placeholder="Masukkan password..."
-                                class="w-full pl-9 pr-9 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:border-rose-600">
-                            <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs">
-                                <i id="eyeIcon" class="fa-solid fa-eye"></i>
-                            </button>
-                        </div>
-                        <p id="loginErrorMsg" class="hidden text-[11px] font-bold text-red-600 mt-1">
-                            <i class="fa-solid fa-circle-exclamation mr-1"></i> <span id="loginErrorText">Email atau password salah!</span>
-                        </p>
-                    </div>
-
-                    <button type="submit" id="dashboardSubmitBtn"
-                        class="w-full py-2.5 bg-gradient-to-r from-rose-700 to-red-600 hover:from-rose-800 hover:to-red-700 active:scale-[0.99] text-white font-extrabold rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 text-xs tracking-wide mt-1">
-                        <span id="dashboardSubmitText">MASUK DASHBOARD</span>
-                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <button type="button" id="enterDashboardBtn" onclick="enterDashboardMode()"
+                        class="w-full py-3 bg-gradient-to-r from-rose-700 to-red-600 hover:from-rose-800 hover:to-red-700 active:scale-[0.98] text-white font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm tracking-wide">
+                        <span>BUKA DASHBOARD</span>
+                        <i class="fa-solid fa-expand"></i>
                     </button>
-                </form>
+                </div>
             </div>
         </div>
 
         <!-- LIS BAWAH UJUNG KIRI MENTOK KANAN -->
         <div class="w-full shrink-0">
-            <div class="w-full h-2 bg-rose-600"></div>
-            <div class="w-full h-1 bg-white"></div>
-            <div class="w-full h-5 bg-black"></div>
+            <div class="w-full h-2.5 bg-rose-600"></div>
+            <div class="w-full h-1.5 bg-white"></div>
+            <div class="w-full h-6 bg-black"></div>
         </div>
 
     </div>
@@ -169,13 +135,6 @@
                     class="bg-white text-rose-700 hover:bg-rose-50 active:scale-95 font-bold text-sm px-4 py-2 rounded-xl shadow-md transition-all flex items-center space-x-2">
                     <i class="fa-solid fa-file-pdf text-red-600 text-base"></i>
                     <span>Cetak Laporan PDF</span>
-                </button>
-
-                <!-- Tombol Logout -->
-                <button id="logoutAdminBtn" title="Keluar & Kunci Dashboard"
-                    class="bg-rose-950/60 hover:bg-rose-950 text-white border border-rose-400/30 font-bold text-sm px-3.5 py-2 rounded-xl shadow-sm transition-all flex items-center space-x-1.5">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span class="hidden sm:inline">Keluar</span>
                 </button>
             </div>
         </div>
@@ -312,24 +271,23 @@
 
             <div class="overflow-x-auto overflow-y-auto max-h-[83vh] relative">
                 <table class="w-full text-left border-collapse">
-                <thead class="sticky top-0 z-20 bg-slate-900 text-white text-xs uppercase tracking-wider shadow-md">
-    <tr>
-        <th class="py-3.5 px-4 text-center w-12 bg-slate-900">No</th>
-        <th class="py-3.5 px-4 text-left bg-slate-900">Nama Lengkap</th>
-        <th class="py-3.5 px-4 text-left bg-slate-900">Kecamatan</th>
-        <th class="py-3.5 px-4 text-left bg-slate-900">Kelurahan</th>
-        <th class="py-3.5 px-3 text-center w-16 bg-slate-900">KTA</th>
-        <th class="py-3.5 px-3 text-center w-16 bg-slate-900">SPA</th>
-        <th class="py-3.5 px-3 text-center w-16 bg-slate-900">Foto</th>
-        <th class="py-3.5 px-3 text-center w-16 bg-slate-900">Video</th>
-        <th class="py-3.5 px-4 text-center bg-slate-900">Status Berkas</th>
-        <th class="py-3.5 px-4 text-left bg-slate-900">Petugas & Update</th>
-        <th class="py-3.5 px-4 text-center w-24 bg-slate-900">Aksi</th>
-    </tr>
-</thead>
+                    <thead class="sticky top-0 z-20 bg-slate-900 text-white text-xs uppercase tracking-wider shadow-md">
+                        <tr>
+                            <th class="py-3.5 px-4 text-center w-12 bg-slate-900">No</th>
+                            <th class="py-3.5 px-4 text-left bg-slate-900">Nama Lengkap</th>
+                            <th class="py-3.5 px-4 text-left bg-slate-900">Kecamatan</th>
+                            <th class="py-3.5 px-4 text-left bg-slate-900">Kelurahan</th>
+                            <th class="py-3.5 px-3 text-center w-16 bg-slate-900">KTA</th>
+                            <th class="py-3.5 px-3 text-center w-16 bg-slate-900">SPA</th>
+                            <th class="py-3.5 px-3 text-center w-16 bg-slate-900">Foto</th>
+                            <th class="py-3.5 px-3 text-center w-16 bg-slate-900">Video</th>
+                            <th class="py-3.5 px-4 text-center bg-slate-900">Status Berkas</th>
+                            <th class="py-3.5 px-4 text-left bg-slate-900">Petugas & Update</th>
+                        </tr>
+                    </thead>
                     <tbody id="dataTableBody" class="divide-y divide-slate-200 text-sm">
                         <tr>
-                            <td colspan="11" class="py-10 text-center text-slate-400">
+                            <td colspan="10" class="py-10 text-center text-slate-400">
                                 <i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat data dari Firebase...
                             </td>
                         </tr>
@@ -340,69 +298,10 @@
 
     </main>
 
-    <!-- MODAL EDIT DATA DARI LAPTOP -->
-    <div id="editModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="bg-rose-700 text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 class="font-bold text-base"><i class="fa-solid fa-pen-to-square mr-2"></i> Edit Data Kader</h3>
-                <button onclick="closeEditModal()" class="text-rose-200 hover:text-white">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <form id="modalEditForm" class="p-5 space-y-4">
-                <input type="hidden" id="modalId">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap</label>
-                    <input type="text" id="modalNama" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Kecamatan</label>
-                        <select id="modalKecamatan" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Kelurahan</label>
-                        <select id="modalKelurahan" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-2">Checklist Kelengkapan</label>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <label class="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
-                            <input type="checkbox" id="modalKta" class="w-4 h-4 accent-rose-600">
-                            <span class="text-sm font-bold">KTA</span>
-                        </label>
-                        <label class="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
-                            <input type="checkbox" id="modalSpa" class="w-4 h-4 accent-rose-600">
-                            <span class="text-sm font-bold">SPA</span>
-                        </label>
-                        <label class="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
-                            <input type="checkbox" id="modalFoto" class="w-4 h-4 accent-rose-600">
-                            <span class="text-sm font-bold">FOTO</span>
-                        </label>
-                        <label class="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
-                            <input type="checkbox" id="modalVideo" class="w-4 h-4 accent-rose-600">
-                            <span class="text-sm font-bold">VIDEO</span>
-                        </label>
-                    </div>
-                </div>
-                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm">
-                        Simpan Perubahan
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- FIREBASE AUTH & DASHBOARD LOGIC -->
+    <!-- DASHBOARD REAL-TIME LOGIC (PUBLIC READ-ONLY) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         // Konfigurasi Firebase
         const firebaseConfig = {
@@ -418,7 +317,6 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        const auth = getAuth(app);
         const kaderRef = ref(db, 'psi_cilegon/data_kader');
 
         // Data Wilayah Kota Cilegon
@@ -435,7 +333,6 @@
 
         let rawData = [];
         let filteredData = [];
-        let dashboardListenerActive = false;
 
         // Elemen Filter
         const filterSearch = document.getElementById('filterSearch');
@@ -448,7 +345,6 @@
         const sortedKecamatan = Object.keys(wilayahCilegon).sort();
         sortedKecamatan.forEach(kec => {
             filterKecamatan.add(new Option(kec, kec));
-            document.getElementById('modalKecamatan').add(new Option(kec, kec));
         });
 
         // Event Filter Kecamatan -> Kelurahan
@@ -487,51 +383,47 @@
             }
         });
 
-        // Listener Real-time Data Kader (Berjalan Setelah Login Valid)
-        function startDashboardSync() {
-            if (dashboardListenerActive) return;
-            dashboardListenerActive = true;
+        // Listener Real-time Data Kader (Langsung Aktif Tanpa Login)
+        onValue(kaderRef, (snapshot) => {
+            rawData = [];
+            snapshot.forEach(child => {
+                const val = child.val();
+                const count = [val.kta, val.spa, val.foto, val.video].filter(Boolean).length;
+                let status_warna = 'merah';
+                if (count === 4) status_warna = 'hijau';
+                else if (count >= 2) status_warna = 'kuning';
 
-            onValue(kaderRef, (snapshot) => {
-                rawData = [];
-                snapshot.forEach(child => {
-                    const val = child.val();
-                    const count = [val.kta, val.spa, val.foto, val.video].filter(Boolean).length;
-                   let status_warna = 'merah';
-                    if (count === 4) status_warna = 'hijau';
-                    else if (count >= 2) status_warna = 'kuning';
-
-                    rawData.push({
-                        id: child.key,
-                        ...val,
-                        jumlah_centang: count,
-                        status_warna: status_warna
-                    });
+                rawData.push({
+                    id: child.key,
+                    ...val,
+                    jumlah_centang: count,
+                    status_warna: status_warna
                 });
-
-         // Urutkan otomatis berdasarkan Kecamatan (A-Z) -> Kelurahan (A-Z) -> Nama Kader (A-Z)
-                rawData.sort((a, b) => {
-                    const kecCompare = (a.kecamatan || '').localeCompare(b.kecamatan || '', 'id');
-                    if (kecCompare !== 0) return kecCompare;
-
-                    const kelCompare = (a.kelurahan || '').localeCompare(b.kelurahan || '', 'id');
-                    if (kelCompare !== 0) return kelCompare;
-
-                    return (a.nama || '').localeCompare(b.nama || '', 'id');
-                });
-                updateStatsAndSummary();
-                applyFilters();
-            }, (error) => {
-                console.error("Database Read Error:", error);
-                dataTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="11" class="py-10 text-center text-red-500 font-semibold">
-                            Akses database ditolak. Silakan login kembali dengan akun administrator.
-                        </td>
-                    </tr>
-                `;
             });
-        }
+
+            // Urutkan otomatis berdasarkan Kecamatan (A-Z) -> Kelurahan (A-Z) -> Nama Kader (A-Z)
+            rawData.sort((a, b) => {
+                const kecCompare = (a.kecamatan || '').localeCompare(b.kecamatan || '', 'id');
+                if (kecCompare !== 0) return kecCompare;
+
+                const kelCompare = (a.kelurahan || '').localeCompare(b.kelurahan || '', 'id');
+                if (kelCompare !== 0) return kelCompare;
+
+                return (a.nama || '').localeCompare(b.nama || '', 'id');
+            });
+
+            updateStatsAndSummary();
+            applyFilters();
+        }, (error) => {
+            console.error("Database Read Error:", error);
+            dataTableBody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="py-10 text-center text-red-500 font-semibold">
+                        Gagal membaca data dari server. Pastikan aturan baca (Rules) Firebase sudah dibuka.
+                    </td>
+                </tr>
+            `;
+        });
 
         // Update KPI Cards & Rekap Kecamatan
         function updateStatsAndSummary() {
@@ -603,12 +495,12 @@
             renderTable();
         }
 
-        // Render Baris Tabel
+        // Render Baris Tabel (Tanpa Kolom Aksi Edit/Hapus)
         function renderTable() {
             if (filteredData.length === 0) {
                 dataTableBody.innerHTML = `
                     <tr>
-                        <td colspan="11" class="py-12 text-center text-slate-400">
+                        <td colspan="10" class="py-12 text-center text-slate-400">
                             <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
                             Tidak ada data yang sesuai dengan filter saat ini.
                         </td>
@@ -619,7 +511,7 @@
 
             dataTableBody.innerHTML = '';
             filteredData.forEach((item, index) => {
-              let rowBg = 'bg-red-50/60 hover:bg-red-100/70';
+                let rowBg = 'bg-red-50/60 hover:bg-red-100/70';
                 let badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300">MERAH (${item.jumlah_centang}/4)</span>`;
 
                 if (item.status_warna === 'hijau') {
@@ -654,18 +546,6 @@
                         <div class="font-semibold text-slate-700">${item.petugas || '-'}</div>
                         <div class="text-[11px] text-slate-400">${dateStr}</div>
                     </td>
-                    <td class="py-3 px-4 text-center">
-                        <div class="flex items-center justify-center space-x-1.5">
-                            <button onclick="openEditModal('${item.id}')" title="Edit Data"
-                                class="p-1.5 bg-white hover:bg-amber-50 text-amber-600 border border-slate-200 rounded-lg shadow-2xs">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
-                            <button onclick="deleteData('${item.id}', '${item.nama.replace(/'/g, "\\'")}')" title="Hapus Data"
-                                class="p-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 rounded-lg shadow-2xs">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </td>
                 `;
                 dataTableBody.appendChild(tr);
             });
@@ -682,85 +562,6 @@
             filterKecamatan.dispatchEvent(new Event('change'));
             filterStatus.value = '';
             applyFilters();
-        };
-
-        // Modal Edit Functions
-        const modalKecamatan = document.getElementById('modalKecamatan');
-        const modalKelurahan = document.getElementById('modalKelurahan');
-
-        modalKecamatan.addEventListener('change', function() {
-            populateModalKelurahan(this.value);
-        });
-
-        function populateModalKelurahan(kec, selectedKel = '') {
-            modalKelurahan.innerHTML = '';
-            if (wilayahCilegon[kec]) {
-                wilayahCilegon[kec].sort().forEach(kel => {
-                    const opt = new Option(kel, kel);
-                    if (kel === selectedKel) opt.selected = true;
-                    modalKelurahan.add(opt);
-                });
-            }
-        }
-
-        window.openEditModal = (id) => {
-            const item = rawData.find(d => d.id === id);
-            if (!item) return;
-
-            document.getElementById('modalId').value = item.id;
-            document.getElementById('modalNama').value = item.nama;
-            modalKecamatan.value = item.kecamatan;
-            populateModalKelurahan(item.kecamatan, item.kelurahan);
-
-            document.getElementById('modalKta').checked = !!item.kta;
-            document.getElementById('modalSpa').checked = !!item.spa;
-            document.getElementById('modalFoto').checked = !!item.foto;
-            document.getElementById('modalVideo').checked = !!item.video;
-
-            document.getElementById('editModal').classList.remove('hidden');
-        };
-
-        window.closeEditModal = () => {
-            document.getElementById('editModal').classList.add('hidden');
-        };
-
-        document.getElementById('modalEditForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('modalId').value;
-            const kta = document.getElementById('modalKta').checked;
-            const spa = document.getElementById('modalSpa').checked;
-            const foto = document.getElementById('modalFoto').checked;
-            const video = document.getElementById('modalVideo').checked;
-
-          const count = [kta, spa, foto, video].filter(Boolean).length;
-            let status_warna = 'merah';
-            if (count === 4) status_warna = 'hijau';
-            else if (count >= 2) status_warna = 'kuning';
-
-            try {
-                await update(ref(db, `psi_cilegon/data_kader/${id}`), {
-                    nama: document.getElementById('modalNama').value.trim().toUpperCase(),
-                    kecamatan: modalKecamatan.value,
-                    kelurahan: modalKelurahan.value,
-                    kta, spa, foto, video,
-                    jumlah_centang: count,
-                    status_warna,
-                    updated_at: Date.now()
-                });
-                closeEditModal();
-            } catch (err) {
-                alert("Gagal memperbarui data: " + err.message);
-            }
-        });
-
-        window.deleteData = async (id, nama) => {
-            if (confirm(`Yakin ingin menghapus data atas nama "${nama}"?`)) {
-                try {
-                    await remove(ref(db, `psi_cilegon/data_kader/${id}`));
-                } catch (err) {
-                    alert("Gagal menghapus data: " + err.message);
-                }
-            }
         };
 
         // ==========================================
@@ -830,7 +631,7 @@
                 doc.setFont("helvetica", "bold");
                 doc.setFontSize(9.5);
                 doc.setTextColor(30, 41, 59);
-                doc.text(`Total Data: ${filteredData.length}   |   Hijau (Lengkap): ${cHijau}   |   Kuning (Kurang): ${cKuning}   |   Merah (Kosong): ${cMerah}`, 14, 37);
+                doc.text(`Total Data: ${filteredData.length}   |   Hijau (4/4): ${cHijau}   |   Kuning (2-3/4): ${cKuning}   |   Merah (0-1/4): ${cMerah}`, 14, 37);
 
                 const tableRows = filteredData.map((item, idx) => [
                     idx + 1,
@@ -910,95 +711,41 @@
         };
 
         // ==========================================
-        // WELCOME SCREEN, FIREBASE AUTH & FULLSCREEN
+        // WELCOME SCREEN: AUTO FULLSCREEN & LANDSCAPE
         // ==========================================
-        const welcomeOverlay = document.getElementById('welcomeOverlay');
-        const welcomeLoginForm = document.getElementById('welcomeLoginForm');
-        const dashboardEmailInput = document.getElementById('dashboardEmailInput');
-        const dashboardPassInput = document.getElementById('dashboardPassInput');
-        const loginErrorMsg = document.getElementById('loginErrorMsg');
-        const loginErrorText = document.getElementById('loginErrorText');
-        const loginBox = document.getElementById('loginBox');
-        const dashboardSubmitBtn = document.getElementById('dashboardSubmitBtn');
-        const dashboardSubmitText = document.getElementById('dashboardSubmitText');
-        const logoutAdminBtn = document.getElementById('logoutAdminBtn');
-
-        window.togglePassVisibility = () => {
-            const eyeIcon = document.getElementById('eyeIcon');
-            if (dashboardPassInput.type === 'password') {
-                dashboardPassInput.type = 'text';
-                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                dashboardPassInput.type = 'password';
-                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        };
-
-        function triggerFullscreen() {
+        window.enterDashboardMode = async () => {
+            const overlay = document.getElementById('welcomeOverlay');
             const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen().catch(() => {});
-            } else if (elem.webkitRequestFullscreen) {
-                elem.webkitRequestFullscreen();
-            } else if (elem.msRequestFullscreen) {
-                elem.msRequestFullscreen();
-            }
-        }
 
-        // Proses Login dengan Firebase Authentication
-        welcomeLoginForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const email = dashboardEmailInput.value.trim();
-            const password = dashboardPassInput.value;
-
-            dashboardSubmitBtn.disabled = true;
-            dashboardSubmitText.textContent = "MEMERIKSA AKUN...";
-            loginErrorMsg.classList.add('hidden');
-
+            // 1. Masuk ke mode Fullscreen
             try {
-                await signInWithEmailAndPassword(auth, email, password);
-                // Aktifkan Fullscreen saat login sukses
-                triggerFullscreen();
-            } catch (error) {
-                console.error("Dashboard Auth Error:", error.code);
-                loginErrorText.textContent = "Email atau password administrator salah!";
-                loginErrorMsg.classList.remove('hidden');
-                loginBox.classList.remove('animate-shake');
-                void loginBox.offsetWidth;
-                loginBox.classList.add('animate-shake');
-                dashboardPassInput.value = '';
-                dashboardPassInput.focus();
-            } finally {
-                dashboardSubmitBtn.disabled = false;
-                dashboardSubmitText.textContent = "MASUK DASHBOARD";
-            }
-        });
-
-        // Tombol Keluar (Logout)
-        logoutAdminBtn.addEventListener('click', async () => {
-            if (confirm("Keluar dan kunci layar dashboard?")) {
-                await signOut(auth);
-                if (document.fullscreenElement) {
-                    document.exitFullscreen().catch(() => {});
+                if (elem.requestFullscreen) {
+                    await elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    await elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    await elem.msRequestFullscreen();
                 }
+            } catch (err) {
+                console.warn("Fullscreen dibatasi browser:", err);
             }
-        });
 
-        // Pantau Status Sesi Login
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                welcomeOverlay.classList.add('opacity-0', 'pointer-events-none');
-                setTimeout(() => {
-                    welcomeOverlay.style.display = 'none';
-                }, 500);
-                startDashboardSync();
-            } else {
-                welcomeOverlay.style.display = 'flex';
-                setTimeout(() => {
-                    welcomeOverlay.classList.remove('opacity-0', 'pointer-events-none');
-                }, 10);
+            // 2. Kunci orientasi layar ke Landscape (khusus perangkat HP/Tablet)
+            try {
+                const isMobileOrTablet = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900;
+                if (isMobileOrTablet && screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch (err) {
+                console.warn("Auto-rotate landscape tidak didukung browser ini:", err);
             }
-        });
+
+            // 3. Tutup Welcome Screen
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        };
     </script>
 </body>
 </html>
