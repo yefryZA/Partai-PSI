@@ -1,0 +1,25 @@
+{
+  "name": "Dashboard Monitoring Kader PSI Cilegon",
+  "short_name": "Dashboard PSI",
+  "description": "Sistem Monitoring Real-Time Pendataan Kader DPD PSI Kota Cilegon",
+  "start_url": "https://yefryza.github.io/Partai-PSI/dasboardPSI.html",
+  "scope": "https://yefryza.github.io/Partai-PSI/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#ffffff",
+  "theme_color": "#be123c",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
