@@ -53,10 +53,10 @@
         }
     </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-800 overflow-hidden h-screen">
 
     <!-- WELCOME SCREEN (PRESISI CENTER DI HP & AUTO LANDSCAPE) -->
-    <div id="welcomeOverlay" class="fixed inset-0 h-[100dvh] z-50 bg-white flex flex-col justify-between overflow-hidden transition-opacity duration-500">
+    <div id="welcomeOverlay" class="fixed top-0 left-0 right-0 bottom-0 w-full h-full z-[9999] bg-white flex flex-col justify-between overflow-hidden transition-opacity duration-500">
         
         <!-- Konten Tengah -->
         <div class="flex-1 flex items-center justify-center p-4">
@@ -81,7 +81,7 @@
                 <div class="p-5 pt-4 bg-white space-y-3.5">
                     <div>
                         <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Dashboard Monitoring Data</h3>
-                     </div>
+                    </div>
 
                     <button type="button" id="enterDashboardBtn" onclick="enterDashboardMode()"
                         class="w-full py-2.5 bg-gradient-to-r from-rose-700 to-red-600 hover:from-rose-800 hover:to-red-700 active:scale-[0.98] text-white font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-xs tracking-wide">
@@ -741,7 +741,8 @@
                 console.warn("Auto-rotate landscape tidak didukung browser ini:", err);
             }
 
-            // 3. Tutup Welcome Screen
+         // 3. Buka kunci scroll halaman & tutup Welcome Screen
+            document.body.classList.remove('overflow-hidden', 'h-screen');
             overlay.classList.add('opacity-0', 'pointer-events-none');
             setTimeout(() => {
                 overlay.style.display = 'none';
