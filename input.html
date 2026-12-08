@@ -337,13 +337,21 @@
                     </div>
                 </div>
 
-                <!-- Tombol Simpan -->
-                <button type="submit" id="submitBtn"
-                    class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <span id="submitBtnText">SIMPAN DATA KE SERVER</span>
-                </button>
-            </form>
+             <!-- Tombol Simpan & Hapus -->
+                <div class="space-y-2.5 pt-1">
+                    <button type="submit" id="submitBtn"
+                        class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span id="submitBtnText">SIMPAN DATA KE SERVER</span>
+                    </button>
+
+                    <!-- Tombol Hapus (Muncul otomatis saat mode Edit data kader) -->
+                    <button type="button" id="deleteDataBtn"
+                        class="hidden w-full py-3 bg-white hover:bg-red-50 active:bg-red-100 text-red-600 border-2 border-red-200 font-bold rounded-xl transition-all flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>HAPUS DATA KADER INI</span>
+                    </button>
+                </div>
         </section>
 
     <!-- Keterangan Warna -->
@@ -408,7 +416,7 @@
     <!-- FIREBASE AUTH, DATABASE & APPLICATION SCRIPT -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getDatabase, ref, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
         // Konfigurasi Firebase Anda
@@ -876,7 +884,9 @@
             });
         }
 
-        // 8. Mode Edit Data
+     // 8. Mode Edit & Hapus Data
+        const deleteDataBtn = document.getElementById('deleteDataBtn');
+
         function loadDataToEdit(item) {
             editIdInput.value = item.id;
             namaInput.value = item.nama;
@@ -894,6 +904,7 @@
             submitBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
             submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
             cancelEditBtn.classList.remove('hidden');
+            deleteDataBtn.classList.remove('hidden'); // Munculkan tombol Hapus
             duplicateWarning.classList.add('hidden');
 
             document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
@@ -901,7 +912,31 @@
 
         cancelEditBtn.addEventListener('click', resetForm);
 
-        function resetForm() {
+        // Proses Hapus Data dari Firebase
+        deleteDataBtn.addEventListener('click', async () => {
+            const id = editIdInput.value;
+            const nama = namaInput.value.trim();
+            if (!id) return;
+
+            if (confirm(`Yakin ingin MENGHAPUS PERMANEN data atas nama:\n"${nama}"?`)) {
+                deleteDataBtn.disabled = true;
+                deleteDataBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>MENGHAPUS...</span>`;
+
+                try {
+                    await remove(ref(db, `psi_cilegon/data_kader/${id}`));
+                    alert(`Data "${nama}" berhasil dihapus.`);
+                    resetForm();
+                } catch (err) {
+                    console.error("Gagal menghapus data:", err);
+                    alert("Gagal menghapus data: " + err.message);
+                } finally {
+                    deleteDataBtn.disabled = false;
+                    deleteDataBtn.innerHTML = `<i class="fa-solid fa-trash-can"></i> <span>HAPUS DATA KADER INI</span>`;
+                }
+            }
+        });
+
+    function resetForm() {
             editIdInput.value = '';
             namaInput.value = '';
             chkKta.checked = false;
@@ -915,6 +950,7 @@
             submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
             submitBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
             cancelEditBtn.classList.add('hidden');
+            deleteDataBtn.classList.add('hidden');
             duplicateWarning.classList.add('hidden');
         }
 
@@ -988,7 +1024,8 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0');
             }, 3000);
-        }
+        }     
+        
     </script>
 
     <!-- Registrasi Service Worker untuk PWA -->
