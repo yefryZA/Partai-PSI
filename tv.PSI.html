@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Display TV - PSI Partai Super Tbk.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    body {
+      background-color: #0b0b0f;
+      color: #ffffff;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(220, 38, 38, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(185, 28, 28, 0.12) 0%, transparent 40%);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s ease-in-out;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @keyframes progress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .progress-bar {
+      animation: progress 7s linear infinite;
+    }
+
+    .marquee-container {
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .marquee-content {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 28s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulse-dot 1.5s infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="shrink-0 flex items-center justify-between px-8 py-3.5 bg-zinc-950/90 border-b-2 border-red-600 shadow-lg z-10">
+    <div class="flex items-center gap-5">
+      <img
+        src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png"
+        alt="Logo PSI"
+        class="h-14 w-auto object-contain drop-shadow-[0_0_12px_rgba(220,38,38,0.45)]"
+      />
+      <div>
+        <h1 class="text-2xl lg:text-3xl font-black tracking-wide text-white uppercase leading-none">
+          Partai Solidaritas <span class="text-red-500">Indonesia</span>
+        </h1>
+        <p class="text-xs lg:text-sm font-semibold tracking-[0.2em] text-zinc-400 uppercase mt-1">
+          Partai Super Tbk. • Sekretariat / Kantor Pelayanan
+        </p>
+      </div>
+    </div>
+
+    <div class="text-right flex items-center gap-5">
+      <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/40">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500 live-dot"></span>
+        <span id="sync-status" class="text-xs font-bold tracking-widest text-red-400 uppercase">Sync Drive</span>
+      </div>
+      <div>
+        <div id="clock" class="text-3xl lg:text-4xl font-black tracking-wider text-white tabular-nums leading-none">
+          00:00:00
+        </div>
+        <div id="date" class="text-xs lg:text-sm font-semibold text-red-400 tracking-wide mt-1 uppercase">
+          Memuat tanggal...
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <main class="flex-1 min-h-0 flex gap-5 p-5 overflow-hidden">
+
+    <!-- PANEL KIRI (70%): SLIDE FOTO OTOMATIS DARI DRIVE -->
+    <section class="relative w-[70%] h-full rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 shadow-2xl">
+      <div id="slide-wrapper" class="relative w-full h-full">
+        <div class="w-full h-full flex items-center justify-center text-zinc-400 text-lg font-semibold">
+          Memuat foto dari Google Drive...
+        </div>
+      </div>
+
+      <div id="slide-counter" class="absolute top-5 left-5 z-20 px-3 py-1 rounded-md bg-black/70 border border-white/15 text-xs font-bold tracking-wider text-zinc-200">
+        Menyiapkan Slide...
+      </div>
+
+      <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-zinc-800/80 z-20">
+        <div id="progress" class="h-full bg-red-600 progress-bar"></div>
+      </div>
+
+      <div class="absolute top-6 right-6 flex gap-2 z-20" id="dots"></div>
+    </section>
+
+    <!-- PANEL KANAN (30%): JADWAL & QR -->
+    <aside class="w-[30%] h-full min-h-0 flex flex-col gap-3.5">
+      <div class="flex-1 min-h-0 bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 lg:p-5 flex flex-col justify-between shadow-xl overflow-hidden">
+        <div>
+          <div class="flex items-center gap-2.5 pb-2.5 mb-3 border-b border-zinc-800">
+            <div class="w-1.5 h-5 bg-red-600 rounded-full"></div>
+            <h3 class="text-lg font-extrabold uppercase tracking-wide text-white">Jadwal Layanan</h3>
+          </div>
+
+       <ul class="space-y-2.5 text-zinc-200">
+            <li class="bg-zinc-950/70 p-3 rounded-xl border border-zinc-800/80">
+              <div class="text-sm lg:text-base font-extrabold text-yellow-400 uppercase tracking-wider drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">Senin – Jumat</div>
+              <div class="text-xl font-black text-white leading-tight mt-0.5">09.00 – 17.00 WIB</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Pelayanan Umum & Aspirasi</div>
+            </li>
+            <li class="bg-zinc-950/70 p-3 rounded-xl border border-zinc-800/80">
+              <div class="text-sm lg:text-base font-extrabold text-yellow-400 uppercase tracking-wider drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">Sabtu</div>
+              <div class="text-xl font-black text-white leading-tight mt-0.5">09.00 – 14.00 WIB</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Konsolidasi & Kegiatan Relawan</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="pt-3 mt-2 border-t border-zinc-800">
+          <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Hotline / WhatsApp</div>
+          <div class="text-xl lg:text-2xl font-black text-red-500 tracking-wide leading-tight mt-0.5">0899 - 5591 - 904</div>
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-gradient-to-br from-red-700 to-red-900 rounded-2xl p-3.5 lg:p-4 flex items-center gap-4 shadow-xl border border-red-500/40">
+        <div class="bg-white p-1.5 rounded-xl shrink-0 shadow-md">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://psi.id"
+               alt="QR Code" class="w-20 h-20 object-contain block">
+        </div>
+        <div class="min-w-0">
+          <h4 class="text-base lg:text-lg font-black uppercase text-white leading-tight">Scan QR Code</h4>
+          <p class="text-[11px] lg:text-xs text-red-100 mt-1 font-medium leading-snug">
+            Arahkan kamera HP Anda untuk informasi resmi & pendaftaran anggota.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="shrink-0 h-12 lg:h-14 bg-red-700 border-t-2 border-red-500 flex items-center shadow-2xl z-10">
+    <div class="h-full px-5 bg-zinc-950 flex items-center gap-2 shrink-0 border-r-2 border-red-500">
+      <span class="text-xs lg:text-sm font-black tracking-widest text-white uppercase">Info Terbaru</span>
+    </div>
+    <div class="marquee-container flex-1 h-full">
+      <div class="marquee-content text-lg lg:text-xl font-bold tracking-wide text-white uppercase">
+        Selamat datang di Kantor Partai Solidaritas Indonesia (Partai Super Tbk.) &nbsp;&bull;&nbsp;
+        Bersama kita jaga solidaritas, anti korupsi, dan anti intoleransi &nbsp;&bull;&nbsp;
+        Untuk informasi kegiatan dan pendaftaran anggota, silakan hubungi meja resepsionis atau scan QR Code di layar &nbsp;&bull;&nbsp;
+        Terima kasih atas kunjungan Anda!
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= SCRIPT ================= -->
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLYdIUvEF67n4AcodaJkyLwfC1ffGsv-2rgR3spmRaZviRlWhRC9JxkvKhdrsJnfyP/exec';
+    const SLIDE_DURATION_MS = 7000;
+    const SYNC_INTERVAL_MS = 2 * 60 * 1000;
+
+    function updateClock() {
+      const now = new Date();
+      const jam = String(now.getHours()).padStart(2, '0');
+      const menit = String(now.getMinutes()).padStart(2, '0');
+      const detik = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${jam}:${menit}:${detik}`;
+
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      const tanggal = now.toLocaleDateString('id-ID', options);
+      document.getElementById('date').textContent = `${tanggal} • WIB`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const wrapper = document.getElementById('slide-wrapper');
+    const dotsContainer = document.getElementById('dots');
+    const counterEl = document.getElementById('slide-counter');
+    const progress = document.getElementById('progress');
+    const syncStatusEl = document.getElementById('sync-status');
+
+    let slideNodes = [];
+    let currentSlide = 0;
+    let slideTimer = null;
+    let lastSignature = '';
+
+    function buildSlides(items) {
+      wrapper.innerHTML = '';
+      dotsContainer.innerHTML = '';
+
+      slideNodes = items.map((item, i) => {
+        const slide = document.createElement('div');
+        slide.className = `slide ${i === 0 ? 'active' : ''}`;
+
+        const statusOverlay = document.createElement('div');
+        statusOverlay.className = 'hidden absolute inset-0 flex items-center justify-center bg-zinc-950/90 text-center p-8';
+        statusOverlay.innerHTML = `
+          <div>
+            <div class="text-lg font-bold text-red-400">Foto tidak bisa dimuat dari Drive</div>
+            <div class="text-sm text-zinc-400 mt-1">${item.name || 'Foto'}</div>
+          </div>
+        `;
+
+        const img = document.createElement('img');
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'w-full h-full object-cover';
+        img.alt = item.name || `Slide ${i + 1}`;
+        img.decoding = 'async';
+
+        const candidates = [
+          `https://lh3.googleusercontent.com/d/${item.id}=w1920`,
+          `https://drive.google.com/thumbnail?id=${item.id}&sz=w1920`,
+          `https://drive.google.com/uc?export=view&id=${item.id}`
+        ];
+        let attempt = 0;
+        img.src = candidates[attempt];
+
+        img.onerror = () => {
+          attempt += 1;
+          if (attempt < candidates.length) {
+            img.src = candidates[attempt];
+          } else {
+            img.classList.add('hidden');
+            statusOverlay.classList.remove('hidden');
+          }
+        };
+
+        slide.appendChild(img);
+        slide.appendChild(statusOverlay);
+        wrapper.appendChild(slide);
+
+        const dot = document.createElement('div');
+        dot.className = i === 0
+          ? 'w-8 h-2 rounded-full bg-red-600 transition-all'
+          : 'w-2 h-2 rounded-full bg-white/40 transition-all';
+        dotsContainer.appendChild(dot);
+
+        return { slide, dot, name: item.name || `Foto ${i + 1}` };
+      });
+
+      currentSlide = 0;
+      renderSlide(0);
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => renderSlide(currentSlide + 1), SLIDE_DURATION_MS);
+    }
+
+    function renderSlide(index) {
+      if (!slideNodes.length) return;
+      currentSlide = ((index % slideNodes.length) + slideNodes.length) % slideNodes.length;
+      slideNodes.forEach((node, i) => {
+        node.slide.classList.toggle('active', i === currentSlide);
+        node.dot.className = i === currentSlide
+          ? 'w-8 h-2 rounded-full bg-red-600 transition-all'
+          : 'w-2 h-2 rounded-full bg-white/40 transition-all';
+      });
+      counterEl.textContent = `Slide ${currentSlide + 1} / ${slideNodes.length} • ${slideNodes[currentSlide].name}`;
+
+      progress.style.animation = 'none';
+      progress.offsetHeight;
+      progress.style.animation = `progress ${SLIDE_DURATION_MS / 1000}s linear infinite`;
+    }
+
+    async function syncDrivePhotos() {
+      syncStatusEl.textContent = 'Sync...';
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        const items = json && Array.isArray(json.slides) ? json.slides : [];
+
+        if (!items.length) {
+          syncStatusEl.textContent = 'Folder Kosong';
+          wrapper.innerHTML = `<div class="w-full h-full flex items-center justify-center text-zinc-400 text-lg font-semibold">Folder Google Drive kosong.</div>`;
+          return;
+        }
+
+        const signature = items.map(x => `${x.id}:${x.updated || ''}`).join('|');
+        if (signature !== lastSignature) {
+          lastSignature = signature;
+          buildSlides(items);
+        }
+        syncStatusEl.textContent = 'Live Drive';
+      } catch (err) {
+        console.error('Gagal sync Drive:', err);
+        syncStatusEl.textContent = 'Offline / Retry';
+      }
+    }
+
+    syncDrivePhotos();
+    setInterval(syncDrivePhotos, SYNC_INTERVAL_MS);
+  </script>
+</body>
+</html>
