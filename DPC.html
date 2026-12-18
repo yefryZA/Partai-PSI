@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Data Kader DPC & DPRT - PSI Kota Cilegon</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- jsPDF & AutoTable untuk Export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        /* Haluskan scrollbar tabel */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased overflow-hidden h-screen">
+
+    <!-- ==========================================
+         WELCOME SCREEN: PILIH DPC
+    =========================================== -->
+    <div id="welcomeOverlay" class="fixed inset-0 z-50 bg-slate-900 flex flex-col items-center justify-center p-4 transition-opacity duration-500 overflow-y-auto">
+        <div class="max-w-4xl w-full text-center my-auto py-6">
+            <img src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png" alt="Logo PSI" class="w-16 h-16 md:w-20 md:h-20 mx-auto mb-3 drop-shadow-lg">
+            <h1 class="text-xl md:text-3xl font-extrabold text-white tracking-wide">
+                SISTEM MONITORING DATA KADER
+            </h1>
+            <p class="text-rose-400 font-semibold text-sm md:text-base mt-1 mb-6">
+                DPD PARTAI SOLIDARITAS INDONESIA — KOTA CILEGON
+            </p>
+
+            <p class="text-slate-300 text-xs md:text-sm mb-4">
+                Silakan pilih wilayah <strong class="text-white">DPC</strong> untuk membuka data:
+            </p>
+
+            <!-- Grid Kartu 8 DPC (diisi otomatis oleh JS) -->
+            <div id="dpcCardGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 max-w-3xl mx-auto"></div>
+
+            <p class="text-[11px] text-slate-500 mt-8">System Yefry_ZA • Mode Pantau (Read-Only)</p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         POPUP MODAL PASSWORD
+    =========================================== -->
+    <div id="passwordModal" class="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div id="passwordModalBox" class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center transform transition-all duration-200 scale-95 opacity-0">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">
+                Akses DPC <span id="modalDpcName" class="text-rose-600"></span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan kata sandi wilayah untuk membuka data.</p>
+
+            <form id="loginDpcForm" class="space-y-3">
+                <div class="relative">
+                    <input type="password" id="dpcPasswordInput" placeholder="Masukkan password..." autocomplete="off"
+                        class="w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm text-center font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                    <button type="button" id="togglePwdBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+                <p id="loginErrorMsg" class="text-xs text-red-600 font-semibold hidden">Password salah! Silakan coba lagi.</p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closePasswordModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-md shadow-rose-200">
+                        Masuk <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         HEADER DASHBOARD
+    =========================================== -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <img src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png" alt="Logo PSI" class="w-10 h-10 object-contain">
+                <div>
+                    <h1 id="headerTitle" class="text-base md:text-lg font-extrabold tracking-wide leading-tight">
+                        DATA KADER PSI — DPC
+                    </h1>
+                    <div class="flex items-center space-x-2 text-xs text-slate-300 mt-0.5">
+                        <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="connText">Menghubungkan...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="exportPdfBtn" onclick="exportToPDF()" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow cursor-pointer">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Cetak PDF</span>
+                </button>
+                <button onclick="gantiDPC()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Ganti DPC</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         KONTEN UTAMA DASHBOARD
+    =========================================== -->
+    <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+        <!-- KPI CARDS -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div onclick="quickFilterStatus('')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 cursor-pointer hover:border-slate-400 transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-slate-500">Total Kader DPC</span>
+                    <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+                </div>
+                <div id="statTotal" class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Klik untuk tampilkan semua</div>
+            </div>
+
+            <div onclick="quickFilterStatus('hijau')" class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 cursor-pointer hover:border-emerald-500 transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-emerald-700">Lengkap (4/4)</span>
+                    <span id="pctHijau" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">0%</span>
+                </div>
+                <div id="statHijau" class="text-2xl md:text-3xl font-extrabold text-emerald-700 mt-1">0</div>
+                <div class="text-[11px] text-emerald-600/80 mt-0.5">Status Hijau</div>
+            </div>
+
+            <div onclick="quickFilterStatus('kuning')" class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 cursor-pointer hover:border-amber-500 transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-amber-700">Proses (2-3/4)</span>
+                    <span id="pctKuning" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0%</span>
+                </div>
+                <div id="statKuning" class="text-2xl md:text-3xl font-extrabold text-amber-600 mt-1">0</div>
+                <div class="text-[11px] text-amber-600/80 mt-0.5">Status Kuning</div>
+            </div>
+
+            <div onclick="quickFilterStatus('merah')" class="bg-white rounded-2xl p-4 shadow-sm border border-red-200 cursor-pointer hover:border-red-500 transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-red-700">Belum (0-1/4)</span>
+                    <span id="pctMerah" class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">0%</span>
+                </div>
+                <div id="statMerah" class="text-2xl md:text-3xl font-extrabold text-red-600 mt-1">0</div>
+                <div class="text-[11px] text-red-600/80 mt-0.5">Status Merah</div>
+            </div>
+        </section>
+
+        <!-- REKAP PER DPRT (KELURAHAN) -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs md:text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-rose-600"></i>
+                    Rekap per DPRT (Kelurahan)
+                </h2>
+                <span class="text-[11px] text-slate-500">Klik kartu DPRT untuk memfilter</span>
+            </div>
+            <div id="kecamatanSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+        </section>
+
+        <!-- FILTER & PENCARIAN -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Cari Nama Kader / Petugas</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="filterSearch" placeholder="Ketik nama kader atau petugas..."
+                            class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">DPC (Terkunci)</label>
+                    <select id="filterKecamatan" disabled class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-100 text-slate-600 font-bold text-sm cursor-not-allowed">
+                        <option value="">-</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">DPRT (Kelurahan)</label>
+                    <select id="filterKelurahan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        <option value="">Semua DPRT</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2">
+                    <div class="flex-1">
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Status</label>
+                        <select id="filterStatus" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <option value="">Semua</option>
+                            <option value="hijau">Hijau (4/4)</option>
+                            <option value="kuning">Kuning (2-3/4)</option>
+                            <option value="merah">Merah (0-1/4)</option>
+                        </select>
+                    </div>
+                    <button onclick="resetAllFilters()" title="Reset Filter" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold transition self-end h-[38px]">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABEL DATA KADER (READ-ONLY) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                <div class="text-xs font-bold text-slate-700">
+                    Menampilkan <span id="showingCount" class="text-rose-600 font-extrabold">0</span> dari <span id="totalCountText" class="font-extrabold">0</span> data kader
+                </div>
+                <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i> Mode Read-Only (Hanya Pantau)
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left whitespace-nowrap">
+                    <thead class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3 px-4 text-center w-12">No</th>
+                            <th class="py-3 px-4">Nama Lengkap</th>
+                            <th class="py-3 px-4">Kecamatan (DPC)</th>
+                            <th class="py-3 px-4">Kelurahan (DPRT)</th>
+                            <th class="py-3 px-3 text-center">KTA</th>
+                            <th class="py-3 px-3 text-center">SPA</th>
+                            <th class="py-3 px-3 text-center">Foto</th>
+                            <th class="py-3 px-3 text-center">Video</th>
+                            <th class="py-3 px-4 text-center">Status Berkas</th>
+                            <th class="py-3 px-4">Petugas & Update</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-slate-200">
+                        <tr>
+                            <td colspan="10" class="py-12 text-center text-slate-400">
+                                <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 block text-rose-500"></i>
+                                Memuat data dari server...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         DASHBOARD REAL-TIME LOGIC (PER DPC & DPRT)
+    =========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // Konfigurasi Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8kpAMYAg1tC_8AuiQo3N2ecdrd4XbfuQ",
+            authDomain: "pt-mbu.firebaseapp.com",
+            databaseURL: "https://pt-mbu-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "pt-mbu",
+            storageBucket: "pt-mbu.firebasestorage.app",
+            messagingSenderId: "338793529445",
+            appId: "1:338793529445:web:e352eaef94d282c5ba468c",
+            measurementId: "G-B2TE3E40VF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const kaderRef = ref(db, 'psi_cilegon/data_kader');
+
+        // Data Wilayah Kota Cilegon
+        const wilayahCilegon = {
+            "Cibeber": ["Bulakan", "Cibeber", "Cikerai", "Kalitimbang", "Karangasem", "Kedaleman"],
+            "Cilegon": ["Bagendung", "Bendungan", "Ciwaduk", "Ciwedus", "Ketileng"],
+            "Citangkil": ["Citangkil", "Deringo", "Kebonsari", "Lebakdenok", "Samangraya", "Tamanbaru", "Warnasari"],
+            "Ciwandan": ["Banjar Negara", "Gunungsugih", "Kepuh", "Kubangsari", "Randakari", "Tegalratu"],
+            "Gerogol": ["Gerem", "Grogol", "Kotasari", "Rawa Arum"],
+            "Jombang": ["Gedong Dalem", "Jombang Wetan", "Masigit", "Panggung Rawi", "Sukmajaya"],
+            "Pulomerak": ["Lebak Gede", "Mekarsari", "Suralaya", "Tamansari"],
+            "Purwakarta": ["Kebondalem", "Kotabumi", "Pabean", "Purwakarta", "Ramanuju", "Tegal Bunder"]
+        };
+
+        // Password Sementara per DPC
+        const dpcPasswords = {
+            "Cibeber": "cibeber2026",
+            "Cilegon": "cilegon2026",
+            "Citangkil": "citangkil2026",
+            "Ciwandan": "ciwandan2026",
+            "Gerogol": "gerogol2026",
+            "Jombang": "jombang2026",
+            "Pulomerak": "pulomerak2026",
+            "Purwakarta": "purwakarta2026"
+        };
+
+        let activeDPC = null;
+        let selectedDPC = null;
+        let rawData = [];
+        let dpcData = [];
+        let filteredData = [];
+
+        const filterSearch = document.getElementById('filterSearch');
+        const filterKecamatan = document.getElementById('filterKecamatan');
+        const filterKelurahan = document.getElementById('filterKelurahan');
+        const filterStatus = document.getElementById('filterStatus');
+        const dataTableBody = document.getElementById('dataTableBody');
+        const headerTitle = document.getElementById('headerTitle');
+
+        const sortedKecamatan = Object.keys(wilayahCilegon).sort();
+
+        // 1. Render Kartu DPC di Welcome Screen
+        const dpcCardGrid = document.getElementById('dpcCardGrid');
+        sortedKecamatan.forEach(kec => {
+            const jmlKel = wilayahCilegon[kec].length;
+            const btn = document.createElement('button');
+            btn.type = "button";
+            btn.className = "group bg-slate-800/90 hover:bg-rose-600 border border-slate-700 hover:border-rose-400 rounded-2xl p-4 text-center transition-all duration-200 hover:-translate-y-1 shadow-lg cursor-pointer";
+            btn.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-slate-700 group-hover:bg-white/20 text-rose-400 group-hover:text-white flex items-center justify-center mx-auto mb-2 transition">
+                    <i class="fa-solid fa-building-flag"></i>
+                </div>
+                <div class="font-extrabold text-sm md:text-base text-white tracking-wide">DPC ${kec}</div>
+                <div class="text-[11px] text-slate-400 group-hover:text-rose-100 mt-0.5">${jmlKel} DPRT (Kelurahan)</div>
+            `;
+            btn.onclick = () => openPasswordModal(kec);
+            dpcCardGrid.appendChild(btn);
+        });
+
+        // 2. Logika Popup Modal Password
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordModalBox = document.getElementById('passwordModalBox');
+        const modalDpcName = document.getElementById('modalDpcName');
+        const dpcPasswordInput = document.getElementById('dpcPasswordInput');
+        const loginErrorMsg = document.getElementById('loginErrorMsg');
+        const loginDpcForm = document.getElementById('loginDpcForm');
+        const togglePwdBtn = document.getElementById('togglePwdBtn');
+
+        function openPasswordModal(kec) {
+            selectedDPC = kec;
+            modalDpcName.textContent = kec;
+            dpcPasswordInput.value = '';
+            dpcPasswordInput.type = 'password';
+            togglePwdBtn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+            loginErrorMsg.classList.add('hidden');
+
+            passwordModal.classList.remove('hidden');
+            passwordModal.classList.add('flex');
+            setTimeout(() => {
+                passwordModalBox.classList.remove('scale-95', 'opacity-0');
+                passwordModalBox.classList.add('scale-100', 'opacity-100');
+                dpcPasswordInput.focus();
+            }, 10);
+        }
+
+        window.closePasswordModal = () => {
+            passwordModalBox.classList.remove('scale-100', 'opacity-100');
+            passwordModalBox.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                passwordModal.classList.add('hidden');
+                passwordModal.classList.remove('flex');
+            }, 150);
+        };
+
+        togglePwdBtn.addEventListener('click', () => {
+            const isPwd = dpcPasswordInput.type === 'password';
+            dpcPasswordInput.type = isPwd ? 'text' : 'password';
+            togglePwdBtn.innerHTML = isPwd
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+        });
+
+        loginDpcForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const inputPwd = dpcPasswordInput.value.trim();
+            if (inputPwd === dpcPasswords[selectedDPC]) {
+                activeDPC = selectedDPC;
+                closePasswordModal();
+                setupDashboardForDPC(activeDPC);
+                await enterDashboardMode();
+            } else {
+                loginErrorMsg.classList.remove('hidden');
+                dpcPasswordInput.classList.add('border-red-500', 'ring-2', 'ring-red-200');
+                setTimeout(() => {
+                    dpcPasswordInput.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
+                }, 600);
+            }
+        });
+
+        // 3. Setup Dashboard khusus DPC terpilih
+        function setupDashboardForDPC(kec) {
+            headerTitle.textContent = `DATA KADER PSI — DPC ${kec.toUpperCase()}`;
+
+            filterKecamatan.innerHTML = `<option value="${kec}">${kec}</option>`;
+            filterKecamatan.value = kec;
+            filterKecamatan.disabled = true;
+
+            filterKelurahan.innerHTML = '<option value="">Semua DPRT</option>';
+            wilayahCilegon[kec].sort().forEach(kel => {
+                filterKelurahan.add(new Option(kel, kel));
+            });
+
+            filterSearch.value = '';
+            filterStatus.value = '';
+
+            refreshDPCView();
+        }
+
+        // Tombol Ganti DPC
+        window.gantiDPC = () => {
+            activeDPC = null;
+            const overlay = document.getElementById('welcomeOverlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                document.body.classList.add('overflow-hidden', 'h-screen');
+            }, 10);
+        };
+
+        filterSearch.addEventListener('input', applyFilters);
+        filterKelurahan.addEventListener('change', applyFilters);
+        filterStatus.addEventListener('change', applyFilters);
+
+        // Monitor Koneksi Firebase
+        onValue(ref(db, ".info/connected"), (snap) => {
+            const dot = document.getElementById('connDot');
+            const text = document.getElementById('connText');
+            if (snap.val() === true) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+                text.textContent = activeDPC ? `DPC ${activeDPC} - Terhubung` : "System Yefry_ZA - Terhubung";
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse";
+                text.textContent = "System Yefry_ZA - Terputus";
+            }
+        });
+
+        // Listener Real-time Data Kader
+        onValue(kaderRef, (snapshot) => {
+            rawData = [];
+            snapshot.forEach(child => {
+                const val = child.val();
+                const count = [val.kta, val.spa, val.foto, val.video].filter(Boolean).length;
+                let status_warna = 'merah';
+                if (count === 4) status_warna = 'hijau';
+                else if (count >= 2) status_warna = 'kuning';
+
+                rawData.push({
+                    id: child.key,
+                    ...val,
+                    jumlah_centang: count,
+                    status_warna: status_warna
+                });
+            });
+
+            rawData.sort((a, b) => {
+                const kelCompare = (a.kelurahan || '').localeCompare(b.kelurahan || '', 'id');
+                if (kelCompare !== 0) return kelCompare;
+                return (a.nama || '').localeCompare(b.nama || '', 'id');
+            });
+
+            if (activeDPC) {
+                refreshDPCView();
+            }
+        }, (error) => {
+            console.error("Database Read Error:", error);
+            dataTableBody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="py-10 text-center text-red-500 font-semibold">
+                        Gagal membaca data dari server. Pastikan aturan baca (Rules) Firebase sudah dibuka.
+                    </td>
+                </tr>
+            `;
+        });
+
+        function refreshDPCView() {
+            dpcData = rawData.filter(d => d.kecamatan === activeDPC);
+            const connText = document.getElementById('connText');
+            if (connText && connText.textContent.includes('Terhubung')) {
+                connText.textContent = `DPC ${activeDPC} - Terhubung`;
+            }
+            applyFilters();
+        }
+
+        // Update KPI Cards & Rekap DPRT (Kelurahan)
+        function updateStatsAndSummary() {
+            if (!activeDPC) return;
+
+            const total = dpcData.length;
+            const hijau = dpcData.filter(d => d.status_warna === 'hijau').length;
+            const kuning = dpcData.filter(d => d.status_warna === 'kuning').length;
+            const merah = dpcData.filter(d => d.status_warna === 'merah').length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statHijau').textContent = hijau;
+            document.getElementById('statKuning').textContent = kuning;
+            document.getElementById('statMerah').textContent = merah;
+
+            document.getElementById('pctHijau').textContent = total ? Math.round((hijau / total) * 100) + '%' : '0%';
+            document.getElementById('pctKuning').textContent = total ? Math.round((kuning / total) * 100) + '%' : '0%';
+            document.getElementById('pctMerah').textContent = total ? Math.round((merah / total) * 100) + '%' : '0%';
+
+            const grid = document.getElementById('kecamatanSummaryGrid');
+            grid.innerHTML = '';
+            wilayahCilegon[activeDPC].sort().forEach(kel => {
+                const listKel = dpcData.filter(d => d.kelurahan === kel);
+                const cHijau = listKel.filter(d => d.status_warna === 'hijau').length;
+                const cKuning = listKel.filter(d => d.status_warna === 'kuning').length;
+                const cMerah = listKel.filter(d => d.status_warna === 'merah').length;
+
+                const isSelected = filterKelurahan.value === kel;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border cursor-pointer transition-all ${isSelected ? 'bg-rose-50 border-rose-500 ring-2 ring-rose-200' : 'bg-slate-50 border-slate-200 hover:border-rose-300'}`;
+                card.innerHTML = `
+                    <div class="font-bold text-xs text-slate-800 truncate" title="DPRT ${kel}">${kel}</div>
+                    <div class="text-lg font-extrabold text-slate-900 my-0.5">${listKel.length}</div>
+                    <div class="flex items-center space-x-1.5 text-[10px] font-bold">
+                        <span class="text-emerald-600" title="Hijau">${cHijau}H</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="text-amber-600" title="Kuning">${cKuning}K</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="text-red-600" title="Merah">${cMerah}M</span>
+                    </div>
+                `;
+                card.onclick = () => {
+                    filterKelurahan.value = (filterKelurahan.value === kel) ? '' : kel;
+                    applyFilters();
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        // Terapkan Filter
+        function applyFilters() {
+            const q = filterSearch.value.trim().toLowerCase();
+            const kel = filterKelurahan.value;
+            const status = filterStatus.value;
+
+            filteredData = dpcData.filter(item => {
+                const matchSearch = !q ||
+                    (item.nama && item.nama.toLowerCase().includes(q)) ||
+                    (item.petugas && item.petugas.toLowerCase().includes(q));
+                const matchKel = !kel || item.kelurahan === kel;
+                const matchStatus = !status || item.status_warna === status;
+                return matchSearch && matchKel && matchStatus;
+            });
+
+            document.getElementById('showingCount').textContent = filteredData.length;
+            document.getElementById('totalCountText').textContent = dpcData.length;
+
+            updateStatsAndSummary();
+            renderTable();
+        }
+
+        // Render Tabel (Read-Only)
+        function renderTable() {
+            if (filteredData.length === 0) {
+                dataTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="py-12 text-center text-slate-400">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+                            Tidak ada data kader yang sesuai dengan filter saat ini.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            dataTableBody.innerHTML = '';
+            filteredData.forEach((item, index) => {
+                let rowBg = 'bg-red-50/60 hover:bg-red-100/70';
+                let badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300">MERAH (${item.jumlah_centang}/4)</span>`;
+
+                if (item.status_warna === 'hijau') {
+                    rowBg = 'bg-emerald-50/60 hover:bg-emerald-100/70';
+                    badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">HIJAU (4/4)</span>`;
+                } else if (item.status_warna === 'kuning') {
+                    rowBg = 'bg-amber-50/60 hover:bg-amber-100/70';
+                    badgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">KUNING (${item.jumlah_centang}/4)</span>`;
+                }
+
+                const checkIcon = (val) => val
+                    ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white text-xs"><i class="fa-solid fa-check"></i></span>`
+                    : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 text-slate-400 text-xs"><i class="fa-solid fa-xmark"></i></span>`;
+
+                const dateStr = item.updated_at
+                    ? new Date(item.updated_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : '-';
+
+                const tr = document.createElement('tr');
+                tr.className = `${rowBg} transition-colors`;
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-semibold text-slate-500">${index + 1}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${item.nama}</td>
+                    <td class="py-3 px-4 text-slate-700">${item.kecamatan}</td>
+                    <td class="py-3 px-4 text-slate-700">${item.kelurahan}</td>
+                    <td class="py-3 px-3 text-center">${checkIcon(item.kta)}</td>
+                    <td class="py-3 px-3 text-center">${checkIcon(item.spa)}</td>
+                    <td class="py-3 px-3 text-center">${checkIcon(item.foto)}</td>
+                    <td class="py-3 px-3 text-center">${checkIcon(item.video)}</td>
+                    <td class="py-3 px-4 text-center">${badgeHtml}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">
+                        <div class="font-semibold text-slate-700">${item.petugas || '-'}</div>
+                        <div class="text-[11px] text-slate-400">${dateStr}</div>
+                    </td>
+                `;
+                dataTableBody.appendChild(tr);
+            });
+        }
+
+        window.quickFilterStatus = (status) => {
+            filterStatus.value = (filterStatus.value === status) ? '' : status;
+            applyFilters();
+        };
+
+        window.resetAllFilters = () => {
+            filterSearch.value = '';
+            filterKelurahan.value = '';
+            filterStatus.value = '';
+            applyFilters();
+        };
+
+        // Export Laporan PDF Khusus DPC
+        window.exportToPDF = async () => {
+            if (filteredData.length === 0) {
+                alert("Tidak ada data untuk dicetak ke PDF.");
+                return;
+            }
+
+            const btn = document.getElementById('exportPdfBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyusun PDF...</span>`;
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+                let logoBase64 = null;
+                try {
+                    const imgUrl = "https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png";
+                    const resp = await fetch(imgUrl);
+                    const blob = await resp.blob();
+                    logoBase64 = await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve(reader.result);
+                        reader.readAsDataURL(blob);
+                    });
+                } catch (e) {
+                    console.warn("Logo gagal dimuat ke PDF.", e);
+                }
+
+                if (logoBase64) {
+                    doc.addImage(logoBase64, 'PNG', 14, 10, 18, 18);
+                }
+
+                const textStartX = logoBase64 ? 36 : 14;
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(15);
+                doc.setTextColor(190, 18, 60);
+                doc.text("PARTAI SOLIDARITAS INDONESIA (PSI)", textStartX, 16);
+
+                doc.setFontSize(11);
+                doc.setTextColor(30, 41, 59);
+                doc.text(`LAPORAN DATA KADER & KELENGKAPAN BERKAS - DPC ${activeDPC.toUpperCase()}`, textStartX, 22);
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9);
+                doc.setTextColor(100, 116, 139);
+                const kelLabel = filterKelurahan.value || "Semua DPRT";
+                const stLabel = filterStatus.value ? filterStatus.value.toUpperCase() : "Semua Status";
+                const tglCetak = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+
+                doc.text(`Wilayah: DPC ${activeDPC} / DPRT: ${kelLabel}  |  Filter Status: ${stLabel}  |  Dicetak: ${tglCetak}`, textStartX, 27.5);
+
+                doc.setDrawColor(225, 29, 72);
+                doc.setLineWidth(0.7);
+                doc.line(14, 31, 283, 31);
+
+                const cHijau = filteredData.filter(d => d.status_warna === 'hijau').length;
+                const cKuning = filteredData.filter(d => d.status_warna === 'kuning').length;
+                const cMerah = filteredData.filter(d => d.status_warna === 'merah').length;
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9.5);
+                doc.setTextColor(30, 41, 59);
+                doc.text(`Total Data: ${filteredData.length}   |   Hijau (4/4): ${cHijau}   |   Kuning (2-3/4): ${cKuning}   |   Merah (0-1/4): ${cMerah}`, 14, 37);
+
+                const tableRows = filteredData.map((item, idx) => [
+                    idx + 1,
+                    item.nama,
+                    item.kecamatan,
+                    item.kelurahan,
+                    item.kta ? 'YA' : '-',
+                    item.spa ? 'YA' : '-',
+                    item.foto ? 'YA' : '-',
+                    item.video ? 'YA' : '-',
+                    `${item.status_warna.toUpperCase()} (${item.jumlah_centang}/4)`,
+                    item.petugas || '-'
+                ]);
+
+                doc.autoTable({
+                    startY: 41,
+                    head: [['No', 'Nama Lengkap', 'Kecamatan', 'Kelurahan', 'KTA', 'SPA', 'Foto', 'Video', 'Status Berkas', 'Petugas']],
+                    body: tableRows,
+                    theme: 'grid',
+                    styles: {
+                        fontSize: 8.5,
+                        cellPadding: 2.5,
+                        textColor: [30, 41, 59],
+                        lineColor: [203, 213, 225],
+                        lineWidth: 0.2
+                    },
+                    headStyles: {
+                        fillColor: [190, 18, 60],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold',
+                        halign: 'center'
+                    },
+                    columnStyles: {
+                        0: { halign: 'center', cellWidth: 10 },
+                        1: { fontStyle: 'bold', cellWidth: 48 },
+                        2: { cellWidth: 32 },
+                        3: { cellWidth: 34 },
+                        4: { halign: 'center', cellWidth: 15 },
+                        5: { halign: 'center', cellWidth: 15 },
+                        6: { halign: 'center', cellWidth: 15 },
+                        7: { halign: 'center', cellWidth: 15 },
+                        8: { halign: 'center', fontStyle: 'bold', cellWidth: 34 },
+                        9: { cellWidth: 'auto' }
+                    },
+                    didParseCell: function(data) {
+                        if (data.section === 'body') {
+                            const rowData = filteredData[data.row.index];
+                            if (rowData.status_warna === 'hijau') {
+                                data.cell.styles.fillColor = [220, 252, 231];
+                                if (data.column.index === 8) data.cell.styles.textColor = [21, 128, 61];
+                            } else if (rowData.status_warna === 'kuning') {
+                                data.cell.styles.fillColor = [254, 249, 195];
+                                if (data.column.index === 8) data.cell.styles.textColor = [161, 98, 7];
+                            } else {
+                                data.cell.styles.fillColor = [254, 226, 226];
+                                if (data.column.index === 8) data.cell.styles.textColor = [185, 28, 28];
+                            }
+                        }
+                    },
+                    didDrawPage: function(data) {
+                        const pageCount = doc.internal.getNumberOfPages();
+                        doc.setFontSize(8);
+                        doc.setTextColor(148, 163, 184);
+                        doc.text(`Halaman ${data.pageNumber} dari ${pageCount} - DPC PSI ${activeDPC} Kota Cilegon`, 14, doc.internal.pageSize.height - 8);
+                    }
+                });
+
+                const fileName = `Laporan_DPC_${activeDPC}_${new Date().toISOString().slice(0, 10)}.pdf`;
+                doc.save(fileName);
+            } catch (error) {
+                console.error("Gagal cetak PDF:", error);
+                alert("Terjadi kesalahan saat membuat PDF: " + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        };
+
+        // Auto Fullscreen & Landscape
+        window.enterDashboardMode = async () => {
+            const overlay = document.getElementById('welcomeOverlay');
+            const elem = document.documentElement;
+
+            try {
+                if (elem.requestFullscreen) await elem.requestFullscreen();
+                else if (elem.webkitRequestFullscreen) await elem.webkitRequestFullscreen();
+                else if (elem.msRequestFullscreen) await elem.msRequestFullscreen();
+            } catch (err) {
+                console.warn("Fullscreen dibatasi browser:", err);
+            }
+
+            try {
+                const isMobileOrTablet = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900;
+                if (isMobileOrTablet && screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch (err) {
+                console.warn("Auto-rotate landscape tidak didukung browser ini:", err);
+            }
+
+            document.body.classList.remove('overflow-hidden', 'h-screen');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        };
+    </script>
+</body>
+</html>
