@@ -80,9 +80,27 @@
 </head>
 <body>
 
-  <!-- ================= AUDIO MARS PSI ================= -->
-  <!-- Ganti src dengan link/file MP3 Mars PSI Anda (misal: mars_psi.mp3 atau link GitHub raw) -->
-<audio id="marsAudio" preload="auto" src="https://yefryza.github.io/Partai-PSI/mars_psi.mp3"></audio>
+<!-- ================= OVERLAY VIDEO FULLSCREEN MARS PSI ================= -->
+  <div id="marsOverlay" class="fixed inset-0 z-50 bg-black hidden flex-col items-center justify-center">
+    <video
+      id="marsVideo"
+      class="w-full h-full object-contain bg-black"
+      preload="auto"
+      playsinline
+      controls
+      src="https://yefryza.github.io/Partai-PSI/mars_psi.mp4">
+    </video>
+    <div id="marsErrorMsg" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/95 text-center p-8 z-40">
+      <div class="text-2xl font-black text-red-500">Video Gagal Dimuat!</div>
+      <div class="text-sm text-zinc-300 mt-2 max-w-md">
+        Pastikan file <code class="text-yellow-400">mars_psi.mp4</code> sudah ada di GitHub Pages dan formatnya H.264 (MP4 standar).
+      </div>
+    </div>
+    <button id="closeMarsBtn" type="button"
+      class="absolute top-6 right-6 z-50 px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-widest border border-white/25 transition cursor-pointer">
+      Tutup Video ✕
+    </button>
+  </div>
 
   <!-- ================= HEADER ================= -->
   <header class="shrink-0 flex items-center justify-between px-8 py-3.5 bg-zinc-950/90 border-b-2 border-red-600 shadow-lg z-10">
@@ -103,11 +121,11 @@
     </div>
 
     <div class="text-right flex items-center gap-4">
-      <!-- Tombol Status & Izin Audio Mars PSI -->
-      <button id="audioToggleBtn" type="button"
+      <!-- Tombol Status & Izin Video Mars PSI -->
+      <button id="marsToggleBtn" type="button"
         class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-red-700 border border-zinc-600 transition cursor-pointer">
-        <span id="audioDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
-        <span id="audioStatus" class="text-xs font-bold tracking-wider text-zinc-200 uppercase"></span>
+        <span id="marsDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+        <span id="marsStatus" class="text-xs font-bold tracking-wider text-zinc-200 uppercase">Mars PSI</span>
       </button>
 
       <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/40">
@@ -214,53 +232,92 @@
     const SLIDE_DURATION_MS = 7000;
     const SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
-    // ================= PENGATURAN MARS PSI (PER 15 MENIT) =================
+// ================= PENGATURAN VIDEO MARS PSI (PER 15 MENIT, FULLSCREEN) =================
     const MARS_INTERVAL_MS = 15 * 60 * 1000; // 15 menit
-    const marsAudio = document.getElementById('marsAudio');
-    const audioToggleBtn = document.getElementById('audioToggleBtn');
-    const audioStatus = document.getElementById('audioStatus');
-    const audioDot = document.getElementById('audioDot');
+    const marsOverlay = document.getElementById('marsOverlay');
+    const marsVideo = document.getElementById('marsVideo');
+    const marsErrorMsg = document.getElementById('marsErrorMsg');
+    const closeMarsBtn = document.getElementById('closeMarsBtn');
+    const marsToggleBtn = document.getElementById('marsToggleBtn');
+    const marsStatus = document.getElementById('marsStatus');
+    const marsDot = document.getElementById('marsDot');
 
-    let audioEnabled = false;
+    let marsEnabled = false;
     let marsTimer = null;
 
-    function playMarsPSI() {
-      if (!audioEnabled) return;
-      marsAudio.currentTime = 0;
-      marsAudio.play()
-        .then(() => {
-          audioStatus.textContent = 'Mars PSI';
-          audioDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
-        })
-        .catch((err) => {
-          console.warn('Gagal memutar Mars PSI (cek file/izin browser):', err);
-          audioStatus.textContent = 'audio';
-          audioDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
-        });
+    function showMarsOverlay() {
+      marsErrorMsg.classList.add('hidden');
+      marsOverlay.classList.remove('hidden');
+      marsOverlay.classList.add('flex');
     }
 
-    marsAudio.addEventListener('ended', () => {
-      if (audioEnabled) {
-        audioStatus.textContent = 'Mars Aktif';
-        audioDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+    function hideMarsOverlay() {
+      marsVideo.pause();
+      marsVideo.currentTime = 0;
+      marsErrorMsg.classList.add('hidden');
+      marsOverlay.classList.add('hidden');
+      marsOverlay.classList.remove('flex');
+    }
+
+    function playMarsPSI() {
+      if (!marsEnabled) return;
+      showMarsOverlay();
+      marsVideo.load(); // Paksa muat ulang sumber video
+      marsVideo.currentTime = 0;
+
+      const playPromise = marsVideo.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            marsStatus.textContent = 'Playing...';
+            marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
+          })
+          .catch((err) => {
+            console.warn('Gagal play otomatis:', err);
+            // Jika browser memblokir suara, coba putar dalam keadaan muted agar video tetap muncul
+            marsVideo.muted = true;
+            marsVideo.play().catch(() => {
+              marsErrorMsg.classList.remove('hidden');
+            });
+          });
+      }
+    }
+
+    // Deteksi jika file MP4 tidak ditemukan / rusak / tidak bisa diputar
+    marsVideo.addEventListener('error', (e) => {
+      console.error('Error memuat video Mars PSI:', e);
+      marsErrorMsg.classList.remove('hidden');
+    });
+
+    marsVideo.addEventListener('ended', () => {
+      hideMarsOverlay();
+      if (marsEnabled) {
+        marsStatus.textContent = 'Mars Aktif';
+        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
       }
     });
 
-    // Klik 1x untuk membuka izin audio browser & langsung tes putar Mars PSI
-    audioToggleBtn.addEventListener('click', () => {
-      if (!audioEnabled) {
-        audioEnabled = true;
+    closeMarsBtn.addEventListener('click', () => {
+      hideMarsOverlay();
+      if (marsEnabled) {
+        marsStatus.textContent = 'Mars Aktif';
+        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      }
+    });
+
+    marsToggleBtn.addEventListener('click', () => {
+      if (!marsEnabled) {
+        marsEnabled = true;
+        marsVideo.muted = false; // Pastikan suara aktif karena dipicu klik user
         playMarsPSI();
         clearInterval(marsTimer);
         marsTimer = setInterval(playMarsPSI, MARS_INTERVAL_MS);
       } else {
-        // Jika sudah aktif dan diklik lagi: stop / matikan jadwal
-        audioEnabled = false;
-        marsAudio.pause();
-        marsAudio.currentTime = 0;
+        marsEnabled = false;
         clearInterval(marsTimer);
-        audioStatus.textContent = 'audio';
-        audioDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
+        hideMarsOverlay();
+        marsStatus.textContent = 'Mars PSI';
+        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
       }
     });
 
