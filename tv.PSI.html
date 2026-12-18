@@ -80,6 +80,10 @@
 </head>
 <body>
 
+  <!-- ================= AUDIO MARS PSI ================= -->
+  <!-- Ganti src dengan link/file MP3 Mars PSI Anda (misal: mars_psi.mp3 atau link GitHub raw) -->
+  <audio id="marsAudio" preload="auto" src="mars_psi.mp3"></audio>
+
   <!-- ================= HEADER ================= -->
   <header class="shrink-0 flex items-center justify-between px-8 py-3.5 bg-zinc-950/90 border-b-2 border-red-600 shadow-lg z-10">
     <div class="flex items-center gap-5">
@@ -93,16 +97,24 @@
           Partai Solidaritas <span class="text-red-500">Indonesia</span>
         </h1>
         <p class="text-xs lg:text-sm font-semibold tracking-[0.2em] text-zinc-400 uppercase mt-1">
-          Partai Super Tbk. • Sekretariat / Kantor Pelayanan
+          Partai Super Tbk. • Sekretariat DPD KOTA CILEGON
         </p>
       </div>
     </div>
 
-    <div class="text-right flex items-center gap-5">
+    <div class="text-right flex items-center gap-4">
+      <!-- Tombol Status & Izin Audio Mars PSI -->
+      <button id="audioToggleBtn" type="button"
+        class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-red-700 border border-zinc-600 transition cursor-pointer">
+        <span id="audioDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+        <span id="audioStatus" class="text-xs font-bold tracking-wider text-zinc-200 uppercase"></span>
+      </button>
+
       <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/40">
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 live-dot"></span>
         <span id="sync-status" class="text-xs font-bold tracking-widest text-red-400 uppercase">Sync Drive</span>
       </div>
+
       <div>
         <div id="clock" class="text-3xl lg:text-4xl font-black tracking-wider text-white tabular-nums leading-none">
           00:00:00
@@ -145,7 +157,7 @@
             <h3 class="text-lg font-extrabold uppercase tracking-wide text-white">Jadwal Layanan</h3>
           </div>
 
-       <ul class="space-y-2.5 text-zinc-200">
+          <ul class="space-y-2.5 text-zinc-200">
             <li class="bg-zinc-950/70 p-3 rounded-xl border border-zinc-800/80">
               <div class="text-sm lg:text-base font-extrabold text-yellow-400 uppercase tracking-wider drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">Senin – Jumat</div>
               <div class="text-xl font-black text-white leading-tight mt-0.5">09.00 – 17.00 WIB</div>
@@ -202,6 +214,57 @@
     const SLIDE_DURATION_MS = 7000;
     const SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
+    // ================= PENGATURAN MARS PSI (PER 15 MENIT) =================
+    const MARS_INTERVAL_MS = 15 * 60 * 1000; // 15 menit
+    const marsAudio = document.getElementById('marsAudio');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const audioStatus = document.getElementById('audioStatus');
+    const audioDot = document.getElementById('audioDot');
+
+    let audioEnabled = false;
+    let marsTimer = null;
+
+    function playMarsPSI() {
+      if (!audioEnabled) return;
+      marsAudio.currentTime = 0;
+      marsAudio.play()
+        .then(() => {
+          audioStatus.textContent = 'Mars PSI';
+          audioDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
+        })
+        .catch((err) => {
+          console.warn('Gagal memutar Mars PSI (cek file/izin browser):', err);
+          audioStatus.textContent = 'audio';
+          audioDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
+        });
+    }
+
+    marsAudio.addEventListener('ended', () => {
+      if (audioEnabled) {
+        audioStatus.textContent = 'Mars Aktif';
+        audioDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      }
+    });
+
+    // Klik 1x untuk membuka izin audio browser & langsung tes putar Mars PSI
+    audioToggleBtn.addEventListener('click', () => {
+      if (!audioEnabled) {
+        audioEnabled = true;
+        playMarsPSI();
+        clearInterval(marsTimer);
+        marsTimer = setInterval(playMarsPSI, MARS_INTERVAL_MS);
+      } else {
+        // Jika sudah aktif dan diklik lagi: stop / matikan jadwal
+        audioEnabled = false;
+        marsAudio.pause();
+        marsAudio.currentTime = 0;
+        clearInterval(marsTimer);
+        audioStatus.textContent = 'audio';
+        audioDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
+      }
+    });
+
+    // ================= JAM & TANGGAL =================
     function updateClock() {
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
@@ -216,6 +279,7 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    // ================= SLIDE FOTO GOOGLE DRIVE =================
     const wrapper = document.getElementById('slide-wrapper');
     const dotsContainer = document.getElementById('dots');
     const counterEl = document.getElementById('slide-counter');
