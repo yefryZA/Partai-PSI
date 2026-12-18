@@ -416,7 +416,7 @@
     <!-- FIREBASE AUTH, DATABASE & APPLICATION SCRIPT -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, push, set, update, remove, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
         // Konfigurasi Firebase Anda
@@ -436,6 +436,9 @@
         const db = getDatabase(app);
         const auth = getAuth(app);
         const kaderRef = ref(db, 'psi_cilegon/data_kader');
+
+        // Penanda agar onAuthStateChanged menunggu pengecekan sesi 1 perangkat selesai
+        let isCheckingSession = false;
 
         // Elemen Login & Auth
         const welcomeInputOverlay = document.getElementById('welcomeInputOverlay');
@@ -462,7 +465,7 @@
             }
         });
 
-        // Proses Login dengan Firebase Authentication
+        // Proses Login dengan Firebase Authentication + Pengaman 1 Perangkat
         mobileLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = mobileEmailInput.value.trim();
@@ -471,12 +474,47 @@
             mobileLoginSubmitBtn.disabled = true;
             mobileLoginBtnText.textContent = "MEMERIKSA AKUN...";
             mobileLoginError.classList.add('hidden');
+            isCheckingSession = true;
 
             try {
-                await signInWithEmailAndPassword(auth, email, password);
-                // Sesi otomatis ditangani oleh onAuthStateChanged di bawah
+                // 1. Login ke Firebase Auth
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // 2. Cek apakah akun ini sedang aktif di perangkat lain
+                const sessionRef = ref(db, `psi_cilegon/sessions/${user.uid}`);
+                const snapshot = await get(sessionRef);
+
+                if (snapshot.exists()) {
+                    // Sudah ada sesi aktif di perangkat lain -> Tolak & Logout paksa!
+                    await signOut(auth);
+                    mobileLoginErrorText.textContent = "Akun sedang digunakan di perangkat lain! Logout dulu di perangkat sebelumnya.";
+                    mobileLoginError.classList.remove('hidden');
+                    mobileLoginBox.classList.remove('animate-shake');
+                    void mobileLoginBox.offsetWidth;
+                    mobileLoginBox.classList.add('animate-shake');
+                    mobilePassInput.value = '';
+                    return;
+                }
+
+                // 3. Jika belum ada sesi aktif, buat Session ID baru & simpan
+                const newSessionId = `${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+                await set(sessionRef, {
+                    sessionId: newSessionId,
+                    loginAt: new Date().toISOString(),
+                    device: navigator.userAgent.slice(0, 80)
+                });
+                localStorage.setItem('psi_session_id', newSessionId);
+
+                // Lolos cek sesi -> tutup overlay & mulai sinkronisasi data
+                isCheckingSession = false;
+                welcomeInputOverlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    welcomeInputOverlay.style.display = 'none';
+                }, 300);
+                startDataSync();
             } catch (error) {
-                console.error("Auth Error:", error.code);
+                console.error("Auth Error:", error);
                 mobileLoginErrorText.textContent = "Email atau password tidak sesuai!";
                 mobileLoginError.classList.remove('hidden');
                 mobileLoginBox.classList.remove('animate-shake');
@@ -485,22 +523,33 @@
                 mobilePassInput.value = '';
                 mobilePassInput.focus();
             } finally {
+                isCheckingSession = false;
                 mobileLoginSubmitBtn.disabled = false;
                 mobileLoginBtnText.textContent = "MASUK APLIKASI";
             }
         });
 
-        // Tombol Keluar Akun (Logout)
-        logoutMobileBtn.addEventListener('click', async () => {
-            if (confirm("Keluar dari sesi petugas?")) {
-                await signOut(auth);
+    // Tombol Keluar Akun (Logout) + Hapus Sesi di Firebase (Anti-Nyangkut)
+logoutMobileBtn.addEventListener('click', async () => {
+    if (confirm("Keluar dari sesi petugas?")) {
+        const user = auth.currentUser;
+        if (user) {
+            try {
+                const sessionRef = ref(db, `psi_cilegon/sessions/${user.uid}`);
+                await remove(sessionRef);
+            } catch (err) {
+                console.warn("Gagal hapus sesi di database (cek Firebase Rules):", err);
             }
-        });
+            localStorage.removeItem('psi_session_id');
+        }
+        await signOut(auth); // Tetap wajib logout dari Firebase Auth
+    }
+});
 
         // Data Resmi 8 Kecamatan & 43 Kelurahan di Kota Cilegon
         const wilayahCilegon = {
             "Cibeber": ["Bulakan", "Cibeber", "Cikerai", "Kalitimbang", "Karangasem", "Kedaleman"],
-            "Cilegon": ["Bagendung", "Bendungan", "Ciwaduk", "Ciwedus","Ketileng"],
+            "Cilegon": ["Bagendung", "Bendungan", "Ciwaduk", "Ciwedus", "Ketileng"],
             "Citangkil": ["Citangkil", "Deringo", "Kebonsari", "Lebakdenok", "Samangraya", "Tamanbaru", "Warnasari"],
             "Ciwandan": ["Banjar Negara", "Gunungsugih", "Kepuh", "Kubangsari", "Randakari", "Tegalratu"],
             "Gerogol": ["Gerem", "Grogol", "Kotasari", "Rawa Arum"],
@@ -533,7 +582,7 @@
         let allDataList = [];
         let dataListenerActive = false;
 
-// ========================================================
+        // ========================================================
         // 1 & 2. LOGIKA POPUP MODERN KECAMATAN & KELURAHAN
         // ========================================================
         const openKecModalBtn = document.getElementById('openKecModalBtn');
@@ -568,7 +617,7 @@
             }
 
             wilayahModal.classList.remove('hidden');
-     }
+        }
 
         function closeWilayahPopup() {
             wilayahModal.classList.add('hidden');
@@ -680,7 +729,7 @@
             }
         });
 
-      // 3. Hitung Status Warna Otomatis
+        // 3. Hitung Status Warna Otomatis
         function calculateStatus(kta, spa, foto, video) {
             const count = [kta, spa, foto, video].filter(Boolean).length;
             if (count === 4) return { status: 'hijau', label: 'HIJAU (4/4)', count };
@@ -754,40 +803,42 @@
             if (dataListenerActive) return;
             dataListenerActive = true;
 
-         onValue(kaderRef, (snapshot) => {
-            allDataList = [];
-            let countHijau = 0, countKuning = 0, countMerah = 0;
+            onValue(kaderRef, (snapshot) => {
+                allDataList = [];
+                let countHijau = 0, countKuning = 0, countMerah = 0;
 
-            snapshot.forEach((childSnapshot) => {
-                const val = childSnapshot.val();
-                allDataList.push({
-                    id: childSnapshot.key,
-                    ...val
+                snapshot.forEach((childSnapshot) => {
+                    const val = childSnapshot.val();
+                    allDataList.push({
+                        id: childSnapshot.key,
+                        ...val
+                    });
+
+                    // Hitung status warna berkas
+                    const c = [val.kta, val.spa, val.foto, val.video].filter(Boolean).length;
+                    if (c === 4) countHijau++;
+                    else if (c >= 2) countKuning++;
+                    else countMerah++;
                 });
 
-                // Hitung status warna berkas
-                const c = [val.kta, val.spa, val.foto, val.video].filter(Boolean).length;
-                if (c === 4) countHijau++;
-                else if (c >= 2) countKuning++;
-                else countMerah++;
+                allDataList.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+                renderSearchResults(searchInput.value);
+
+                // Update 4 kotak rekap statistik di atas form
+                document.getElementById('mobileStatTotal').textContent = allDataList.length;
+                document.getElementById('mobileStatHijau').textContent = countHijau;
+                document.getElementById('mobileStatKuning').textContent = countKuning;
+                document.getElementById('mobileStatMerah').textContent = countMerah;
+            }, (error) => {
+                console.error("Gagal membaca data:", error);
+                searchResultsContainer.innerHTML = `<p class="text-xs text-red-500 text-center py-3">Akses ditolak. Silakan login ulang.</p>`;
             });
-
-            allDataList.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
-            renderSearchResults(searchInput.value);
-
-            // Update 4 kotak rekap statistik di atas form
-            document.getElementById('mobileStatTotal').textContent = allDataList.length;
-            document.getElementById('mobileStatHijau').textContent = countHijau;
-            document.getElementById('mobileStatKuning').textContent = countKuning;
-            document.getElementById('mobileStatMerah').textContent = countMerah;
-        }, (error) => {
-            console.error("Gagal membaca data:", error);
-            searchResultsContainer.innerHTML = `<p class="text-xs text-red-500 text-center py-3">Akses ditolak. Silakan login ulang.</p>`;
-        });
         }
 
         // Pantau Status Login Firebase Auth
         onAuthStateChanged(auth, (user) => {
+            if (isCheckingSession) return; // Tahan sampai proses cek sesi 1 perangkat selesai
+
             if (user) {
                 welcomeInputOverlay.classList.add('opacity-0', 'pointer-events-none');
                 setTimeout(() => {
@@ -884,7 +935,7 @@
             });
         }
 
-     // 8. Mode Edit & Hapus Data
+        // 8. Mode Edit & Hapus Data
         const deleteDataBtn = document.getElementById('deleteDataBtn');
 
         function loadDataToEdit(item) {
@@ -904,7 +955,7 @@
             submitBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
             submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
             cancelEditBtn.classList.remove('hidden');
-            deleteDataBtn.classList.remove('hidden'); // Munculkan tombol Hapus
+            deleteDataBtn.classList.remove('hidden');
             duplicateWarning.classList.add('hidden');
 
             document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
@@ -936,7 +987,7 @@
             }
         });
 
-    function resetForm() {
+        function resetForm() {
             editIdInput.value = '';
             namaInput.value = '';
             chkKta.checked = false;
