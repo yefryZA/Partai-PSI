@@ -84,6 +84,12 @@
     .adzan-card {
       animation: adzan-glow 3s ease-in-out infinite;
     }
+    /* Perkecil skala otomatis jika dibuka di browser TV (TV Bro) */
+@media (max-height: 760px) {
+  html {
+    font-size: 13px; /* default 16px, ini mengecilkan semua ukuran Tailwind secara proporsional */
+  }
+}
   </style>
 </head>
 <body>
