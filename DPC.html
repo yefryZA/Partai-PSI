@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=1100, user-scalable=yes">
     <title>Dashboard Data Kader DPC & DPRT - PSI Kota Cilegon</title>
 
+    <!-- PWA Manifest & Theme -->
+    <link rel="manifest" href="manifest.DPC.json">
+    <meta name="theme-color" content="#e11d48">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kader DPC">
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -251,6 +259,16 @@
         </section>
 
     </main>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw-dpc.js')
+                    .then(() => console.log('PWA DPC Aktif'))
+                    .catch((err) => console.warn('SW gagal:', err));
+            });
+        }
+    </script>
+    
 
     <!-- ==========================================
          DASHBOARD REAL-TIME LOGIC (PER DPC & DPRT)
