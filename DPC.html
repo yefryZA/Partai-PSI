@@ -767,27 +767,9 @@
             }
         };
 
-        // Auto Fullscreen & Landscape
+       // Masuk ke Dashboard (tetap Portrait, tidak memaksa Landscape)
         window.enterDashboardMode = async () => {
             const overlay = document.getElementById('welcomeOverlay');
-            const elem = document.documentElement;
-
-            try {
-                if (elem.requestFullscreen) await elem.requestFullscreen();
-                else if (elem.webkitRequestFullscreen) await elem.webkitRequestFullscreen();
-                else if (elem.msRequestFullscreen) await elem.msRequestFullscreen();
-            } catch (err) {
-                console.warn("Fullscreen dibatasi browser:", err);
-            }
-
-            try {
-                const isMobileOrTablet = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900;
-                if (isMobileOrTablet && screen.orientation && screen.orientation.lock) {
-                    await screen.orientation.lock('landscape');
-                }
-            } catch (err) {
-                console.warn("Auto-rotate landscape tidak didukung browser ini:", err);
-            }
 
             document.body.classList.remove('overflow-hidden', 'h-screen');
             overlay.classList.add('opacity-0', 'pointer-events-none');
