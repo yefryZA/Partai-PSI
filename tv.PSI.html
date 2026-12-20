@@ -76,11 +76,41 @@
     .live-dot {
       animation: pulse-dot 1.5s infinite;
     }
+
+    @keyframes adzan-glow {
+      0%, 100% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 70px rgba(16, 185, 129, 0.6); }
+    }
+    .adzan-card {
+      animation: adzan-glow 3s ease-in-out infinite;
+    }
   </style>
 </head>
 <body>
 
-<!-- ================= OVERLAY VIDEO FULLSCREEN MARS PSI ================= -->
+  <!-- ================= WELCOME SCREEN (KLIK = FULLSCREEN + ON SUARA) ================= -->
+  <div id="welcomeOverlay"
+    class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-gradient-to-br from-zinc-950 via-red-950/90 to-black text-center p-8 cursor-pointer">
+    <img
+      src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png"
+      alt="Logo PSI"
+      class="h-28 lg:h-36 w-auto object-contain drop-shadow-[0_0_25px_rgba(220,38,38,0.65)] mb-6"
+    />
+    <h1 class="text-3xl lg:text-5xl font-black text-white uppercase tracking-wide">
+      Partai Solidaritas <span class="text-red-500">Indonesia</span>
+    </h1>
+    <p class="text-sm lg:text-base font-semibold tracking-[0.25em] text-zinc-300 uppercase mt-2">
+      Sekretariat DPD Kota Cilegon • Display TV Live
+    </p>
+
+    <button id="startDisplayBtn" type="button"
+      class="mt-10 px-10 py-4 rounded-full bg-red-600 hover:bg-red-500 active:scale-95 text-white text-base lg:text-lg font-black uppercase tracking-widest shadow-[0_0_30px_rgba(220,38,38,0.6)] border border-red-400/50 transition cursor-pointer">
+      ▶ Silahkan Masuk 
+    </button>
+
+   </div>
+
+  <!-- ================= OVERLAY VIDEO FULLSCREEN MARS PSI ================= -->
   <div id="marsOverlay" class="fixed inset-0 z-50 bg-black hidden flex-col items-center justify-center">
     <video
       id="marsVideo"
@@ -102,6 +132,40 @@
     </button>
   </div>
 
+  <!-- ================= OVERLAY FULLSCREEN ADZAN ================= -->
+  <div id="adzanOverlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-gradient-to-br from-emerald-950 via-zinc-950 to-black text-center p-8">
+    <!-- Ganti src ke file MP3 kamu sendiri di GitHub Pages jika ada -->
+    <audio id="adzanAudio" preload="auto" src="https://www.islamcan.com/audio/adhan/azan1.mp3"></audio>
+
+    <button id="closeAdzanBtn" type="button"
+      class="absolute top-6 right-6 z-50 px-4 py-2 rounded-full bg-zinc-800 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-widest border border-emerald-500/40 transition cursor-pointer">
+      Tutup Adzan ✕
+    </button>
+
+    <div class="adzan-card max-w-2xl w-full bg-zinc-950/70 backdrop-blur-md border border-emerald-500/40 rounded-3xl px-10 py-12">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold tracking-[0.2em] uppercase mb-6">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+        Waktunya Sholat • Kota Cilegon
+      </div>
+
+      <h2 id="adzanTitle" class="text-5xl lg:text-6xl font-black text-white uppercase tracking-wide drop-shadow-[0_0_20px_rgba(16,185,129,0.5)]">
+        ADZAN MAGHRIB
+      </h2>
+
+      <div id="adzanClock" class="text-4xl lg:text-5xl font-black text-amber-400 tabular-nums mt-4 tracking-wider">
+        00:00
+      </div>
+
+      <p class="text-base lg:text-lg text-zinc-300 font-medium mt-6 leading-relaxed">
+        Mari sejenak menghentikan aktivitas untuk menunaikan ibadah sholat.
+      </p>
+
+      <div class="mt-8 pt-6 border-t border-emerald-500/20 text-xs text-emerald-300/80 uppercase tracking-[0.2em] font-semibold">
+        Sekretariat DPD PSI Kota Cilegon
+      </div>
+    </div>
+  </div>
+
   <!-- ================= HEADER ================= -->
   <header class="shrink-0 flex items-center justify-between px-8 py-3.5 bg-zinc-950/90 border-b-2 border-red-600 shadow-lg z-10">
     <div class="flex items-center gap-5">
@@ -121,11 +185,11 @@
     </div>
 
     <div class="text-right flex items-center gap-4">
-      <!-- Tombol Status & Izin Video Mars PSI -->
+      <!-- Tombol Status & Izin Suara (Mars PSI + Adzan Otomatis) -->
       <button id="marsToggleBtn" type="button"
         class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-red-700 border border-zinc-600 transition cursor-pointer">
         <span id="marsDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
-        <span id="marsStatus" class="text-[9px] font-bold tracking-wider text-zinc-200 uppercase">Mars PSI</span>
+        <span id="marsStatus" class="text-[10px] font-bold tracking-wider text-zinc-200 uppercase">Mars PSI</span>
       </button>
 
       <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/40">
@@ -189,9 +253,18 @@
           </ul>
         </div>
 
-        <div class="pt-3 mt-2 border-t border-zinc-800">
-          <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Hotline / WhatsApp</div>
-          <div class="text-xl lg:text-2xl font-black text-red-500 tracking-wide leading-tight mt-0.5">0899 - 5591 - 904</div>
+  <div class="pt-3 mt-2 border-t border-zinc-800 space-y-2.5">
+          <div>
+            <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Hotline / WhatsApp</div>
+            <div class="text-lg xl:text-2xl font-black text-red-500 tracking-wide leading-tight mt-0.5 whitespace-nowrap">
+              0899 - 5591 - 904
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-emerald-950/50 border border-emerald-500/30 rounded-lg px-2.5 py-1.5">
+            <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Sholat Berikutnya</span>
+            <span id="nextPrayerInfo" class="text-xs font-extrabold text-emerald-200">Memuat...</span>
+          </div>
         </div>
       </div>
 
@@ -232,7 +305,7 @@
     const SLIDE_DURATION_MS = 7000;
     const SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
-// ================= PENGATURAN VIDEO MARS PSI (PER 15 MENIT, FULLSCREEN) =================
+    // ================= PENGATURAN VIDEO MARS PSI & ADZAN (SATU TOMBOL ON) =================
     const MARS_INTERVAL_MS = 60 * 60 * 1000; // 1 jam
     const marsOverlay = document.getElementById('marsOverlay');
     const marsVideo = document.getElementById('marsVideo');
@@ -242,8 +315,17 @@
     const marsStatus = document.getElementById('marsStatus');
     const marsDot = document.getElementById('marsDot');
 
+    const adzanOverlay = document.getElementById('adzanOverlay');
+    const adzanAudio = document.getElementById('adzanAudio');
+    const adzanTitle = document.getElementById('adzanTitle');
+    const adzanClock = document.getElementById('adzanClock');
+    const closeAdzanBtn = document.getElementById('closeAdzanBtn');
+    const nextPrayerInfo = document.getElementById('nextPrayerInfo');
+
     let marsEnabled = false;
     let marsTimer = null;
+    let prayerTimes = {}; // { Subuh: '04:15', Dzuhur: '11:45', ... }
+    let lastAdzanTriggered = ''; // mencegah terputar berulang di menit yang sama
 
     function showMarsOverlay() {
       marsErrorMsg.classList.add('hidden');
@@ -259,10 +341,41 @@
       marsOverlay.classList.remove('flex');
     }
 
+    function showAdzanOverlay(namaSholat, jamSholat) {
+      // Hentikan video Mars jika sedang aktif
+      hideMarsOverlay();
+      adzanTitle.textContent = `ADZAN ${namaSholat.toUpperCase()}`;
+      adzanClock.textContent = `${jamSholat} WIB`;
+      adzanOverlay.classList.remove('hidden');
+      adzanOverlay.classList.add('flex');
+
+      adzanAudio.currentTime = 0;
+      adzanAudio.play().catch((err) => {
+        console.warn('Audio adzan gagal otomatis:', err);
+      });
+
+      marsStatus.textContent = `Adzan ${namaSholat}`;
+      marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
+    }
+
+    function hideAdzanOverlay() {
+      adzanAudio.pause();
+      adzanAudio.currentTime = 0;
+      adzanOverlay.classList.add('hidden');
+      adzanOverlay.classList.remove('flex');
+      if (marsEnabled) {
+        marsStatus.textContent = 'Mars & Adzan';
+        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      }
+    }
+
     function playMarsPSI() {
       if (!marsEnabled) return;
+      // Jangan timpa layar jika sedang Adzan
+      if (!adzanOverlay.classList.contains('hidden')) return;
+
       showMarsOverlay();
-      marsVideo.load(); // Paksa muat ulang sumber video
+      marsVideo.load();
       marsVideo.currentTime = 0;
 
       const playPromise = marsVideo.play();
@@ -274,7 +387,6 @@
           })
           .catch((err) => {
             console.warn('Gagal play otomatis:', err);
-            // Jika browser memblokir suara, coba putar dalam keadaan muted agar video tetap muncul
             marsVideo.muted = true;
             marsVideo.play().catch(() => {
               marsErrorMsg.classList.remove('hidden');
@@ -283,7 +395,6 @@
       }
     }
 
-    // Deteksi jika file MP4 tidak ditemukan / rusak / tidak bisa diputar
     marsVideo.addEventListener('error', (e) => {
       console.error('Error memuat video Mars PSI:', e);
       marsErrorMsg.classList.remove('hidden');
@@ -292,15 +403,18 @@
     marsVideo.addEventListener('ended', () => {
       hideMarsOverlay();
       if (marsEnabled) {
-        marsStatus.textContent = 'Mars Aktif';
+        marsStatus.textContent = 'Mars & Adzan';
         marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
       }
     });
 
+    adzanAudio.addEventListener('ended', hideAdzanOverlay);
+    closeAdzanBtn.addEventListener('click', hideAdzanOverlay);
+
     closeMarsBtn.addEventListener('click', () => {
       hideMarsOverlay();
       if (marsEnabled) {
-        marsStatus.textContent = 'Mars Aktif';
+        marsStatus.textContent = 'Mars & Adzan';
         marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
       }
     });
@@ -308,7 +422,9 @@
     marsToggleBtn.addEventListener('click', () => {
       if (!marsEnabled) {
         marsEnabled = true;
-        marsVideo.muted = false; // Pastikan suara aktif karena dipicu klik user
+        marsVideo.muted = false;
+        // Unlock izin suara adzan di browser melalui interaksi klik ini
+        adzanAudio.load();
         playMarsPSI();
         clearInterval(marsTimer);
         marsTimer = setInterval(playMarsPSI, MARS_INTERVAL_MS);
@@ -316,22 +432,105 @@
         marsEnabled = false;
         clearInterval(marsTimer);
         hideMarsOverlay();
+        hideAdzanOverlay();
         marsStatus.textContent = 'Mars PSI';
         marsDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
       }
     });
 
-    // ================= JAM & TANGGAL =================
+    // ================= WELCOME SCREEN: FULLSCREEN + AKTIFKAN SUARA =================
+    const welcomeOverlay = document.getElementById('welcomeOverlay');
+
+    function enterFullscreen() {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch((err) => console.warn('Fullscreen ditolak:', err));
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    }
+
+    welcomeOverlay.addEventListener('click', () => {
+      // 1. Masuk mode fullscreen
+      enterFullscreen();
+
+      // 2. Aktifkan izin suara Mars PSI & Adzan sekaligus
+      marsEnabled = true;
+      marsVideo.muted = false;
+      adzanAudio.load();
+
+      marsStatus.textContent = 'Mars & Adzan';
+      marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+
+      // Jalankan timer Mars PSI per 1 jam (langsung siap tanpa memotong slide awal)
+      clearInterval(marsTimer);
+      marsTimer = setInterval(playMarsPSI, MARS_INTERVAL_MS);
+
+      // 3. Tutup Welcome Screen
+      welcomeOverlay.classList.add('hidden');
+    });
+
+    // ================= JADWAL SHOLAT KOTA CILEGON (API ALADHAN - KEMENAG RI) =================
+    async function fetchPrayerTimes() {
+      try {
+        const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cilegon&country=Indonesia&method=20');
+        if (!res.ok) throw new Error('Gagal mengambil jadwal sholat');
+        const json = await res.json();
+        const t = json.data.timings;
+        // Ambil format HH:MM saja
+        prayerTimes = {
+          Subuh: t.Fajr.slice(0, 5),
+          Dzuhur: t.Dhuhr.slice(0, 5),
+          Ashar: t.Asr.slice(0, 5),
+          Maghrib: t.Maghrib.slice(0, 5),
+          Isya: t.Isha.slice(0, 5)
+        };
+        updateNextPrayerDisplay();
+      } catch (err) {
+        console.error('Error jadwal sholat:', err);
+        nextPrayerInfo.textContent = 'Offline';
+      }
+    }
+
+    function updateNextPrayerDisplay() {
+      const entries = Object.entries(prayerTimes);
+      if (!entries.length) return;
+      const now = new Date();
+      const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const next = entries.find(([, time]) => time > nowStr) || entries[0];
+      nextPrayerInfo.textContent = `${next[0]} • ${next[1]} WIB`;
+    }
+
+    fetchPrayerTimes();
+    // Perbarui jadwal setiap 6 jam agar tetap akurat saat berganti hari
+    setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
+
+    // ================= JAM, TANGGAL & PENGECEKAN WAKTU ADZAN =================
     function updateClock() {
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
       const menit = String(now.getMinutes()).padStart(2, '0');
       const detik = String(now.getSeconds()).padStart(2, '0');
+      const hhmm = `${jam}:${menit}`;
       document.getElementById('clock').textContent = `${jam}:${menit}:${detik}`;
 
       const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
       const tanggal = now.toLocaleDateString('id-ID', options);
       document.getElementById('date').textContent = `${tanggal} • WIB`;
+
+      // Cek apakah sudah masuk waktu sholat
+      if (marsEnabled && detik === '00') {
+        updateNextPrayerDisplay();
+        for (const [nama, waktu] of Object.entries(prayerTimes)) {
+          const triggerKey = `${now.toDateString()}-${nama}`;
+          if (hhmm === waktu && lastAdzanTriggered !== triggerKey) {
+            lastAdzanTriggered = triggerKey;
+            showAdzanOverlay(nama, waktu);
+            break;
+          }
+        }
+      }
     }
     setInterval(updateClock, 1000);
     updateClock();
