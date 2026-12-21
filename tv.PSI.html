@@ -95,7 +95,7 @@
 </head>
 <body>
 
-  <!-- ================= WELCOME SCREEN (KLIK = FULLSCREEN + ON SUARA) ================= -->
+  <!-- ================= WELCOME SCREEN (KLIK = FULLSCREEN) ================= -->
   <div id="welcomeOverlay"
     class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-gradient-to-br from-zinc-950 via-red-950/90 to-black text-center p-8 cursor-pointer">
     <img
@@ -133,17 +133,17 @@
       </div>
     </div>
     <button id="closeMarsBtn" type="button"
-      class="absolute top-6 right-6 z-50 px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-widest border border-white/25 transition cursor-pointer">
+      class="absolute top-6 right-6 z-[70] px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-widest border border-white/25 transition cursor-pointer">
       Tutup Video ✕
     </button>
   </div>
 
   <!-- ================= OVERLAY FULLSCREEN ADZAN ================= -->
   <div id="adzanOverlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-gradient-to-br from-emerald-950 via-zinc-950 to-black text-center p-8">
-    <audio id="adzanAudio" preload="auto" src="https://www.islamcan.com/audio/adhan/azan1.mp3"></audio>
+    <audio id="adzanAudio" preload="auto" src="https://yefryza.github.io/Partai-PSI/adzan.mp3"></audio>
 
     <button id="closeAdzanBtn" type="button"
-      class="absolute top-6 right-6 z-50 px-4 py-2 rounded-full bg-zinc-800 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-widest border border-emerald-500/40 transition cursor-pointer">
+      class="absolute top-6 right-6 z-[70] px-4 py-2 rounded-full bg-zinc-800 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-widest border border-emerald-500/40 transition cursor-pointer">
       Tutup Adzan ✕
     </button>
 
@@ -154,11 +154,11 @@
       </div>
 
       <h2 id="adzanTitle" class="text-5xl lg:text-6xl font-black text-white uppercase tracking-wide drop-shadow-[0_0_20px_rgba(16,185,129,0.5)]">
-        ADZAN MAGHRIB
+        WAKTUNYA ADZAN
       </h2>
 
       <div id="adzanClock" class="text-4xl lg:text-5xl font-black text-amber-400 tabular-nums mt-4 tracking-wider">
-        00:00
+        00:00 WIB
       </div>
 
       <p class="text-base lg:text-lg text-zinc-300 font-medium mt-6 leading-relaxed">
@@ -190,11 +190,20 @@
     </div>
 
     <div class="text-right flex items-center gap-4">
-      <button id="marsToggleBtn" type="button"
-        class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-red-700 border border-zinc-600 transition cursor-pointer">
-        <span id="marsDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
-        <span id="marsStatus" class="text-[10px] font-bold tracking-wider text-zinc-200 uppercase">Mars PSI</span>
-      </button>
+      <!-- 2 Tombol Manual: Mars & Adzan -->
+      <div class="flex items-center gap-2">
+        <button id="marsToggleBtn" type="button"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-red-700 border border-zinc-600 transition cursor-pointer">
+          <span id="marsDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span>
+          <span id="marsStatus" class="text-[10px] font-bold tracking-wider text-zinc-200 uppercase">Off Mars</span>
+        </button>
+
+        <button id="adzanToggleBtn" type="button"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-emerald-700 border border-zinc-600 transition cursor-pointer">
+          <span id="adzanDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span>
+          <span id="adzanStatus" class="text-[10px] font-bold tracking-wider text-zinc-200 uppercase">Off Adzan</span>
+        </button>
+      </div>
 
       <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/40">
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 live-dot"></span>
@@ -304,8 +313,7 @@
     const SLIDE_DURATION_MS = 7000;
     const SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
-    // ================= PENGATURAN VIDEO MARS PSI & ADZAN (SATU TOMBOL ON) =================
-    const MARS_INTERVAL_MS = 60 * 60 * 1000; // 1 jam
+    // ================= PENGATURAN MANUAL: 2 TOMBOL (MARS & ADZAN) =================
     const marsOverlay = document.getElementById('marsOverlay');
     const marsVideo = document.getElementById('marsVideo');
     const marsErrorMsg = document.getElementById('marsErrorMsg');
@@ -319,121 +327,151 @@
     const adzanTitle = document.getElementById('adzanTitle');
     const adzanClock = document.getElementById('adzanClock');
     const closeAdzanBtn = document.getElementById('closeAdzanBtn');
+    const adzanToggleBtn = document.getElementById('adzanToggleBtn');
+    const adzanStatus = document.getElementById('adzanStatus');
+    const adzanDot = document.getElementById('adzanDot');
 
-    let marsEnabled = false;
-    let marsTimer = null;
-    let prayerTimes = {}; // { Subuh: '04:15', Dzuhur: '11:45', ... }
-    let lastAdzanTriggered = ''; // mencegah terputar berulang di menit yang sama
+    let marsActive = false;
+    let adzanActive = false;
+
+    function updateMarsBtnUI() {
+      if (marsActive) {
+        marsStatus.textContent = 'On Mars';
+        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 live-dot';
+      } else {
+        marsStatus.textContent = 'Off Mars';
+        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400';
+      }
+    }
+
+    function updateAdzanBtnUI() {
+      if (adzanActive) {
+        adzanStatus.textContent = 'On Adzan';
+        adzanDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
+      } else {
+        adzanStatus.textContent = 'Off Adzan';
+        adzanDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400';
+      }
+    }
 
     function showMarsOverlay() {
+      if (adzanActive) hideAdzanOverlay();
+
+      marsActive = true;
+      updateMarsBtnUI();
       marsErrorMsg.classList.add('hidden');
       marsOverlay.classList.remove('hidden');
       marsOverlay.classList.add('flex');
+      marsOverlay.style.display = 'flex';
+
+      try {
+        marsVideo.muted = false;
+        marsVideo.load();
+        marsVideo.currentTime = 0;
+        marsVideo.play().catch((err) => {
+          console.warn('Video Mars gagal autoplay:', err);
+          marsVideo.muted = true;
+          marsVideo.play().catch(() => marsErrorMsg.classList.remove('hidden'));
+        });
+      } catch (e) {
+        console.warn('Error video Mars:', e);
+        marsErrorMsg.classList.remove('hidden');
+      }
     }
 
-    function hideMarsOverlay() {
-      marsVideo.pause();
-      marsVideo.currentTime = 0;
-      marsErrorMsg.classList.add('hidden');
-      marsOverlay.classList.add('hidden');
-      marsOverlay.classList.remove('flex');
-    }
+function hideMarsOverlay() {
+  try {
+    marsVideo.pause();
+    marsVideo.currentTime = 0;
+  } catch (e) {}
+  marsErrorMsg.classList.add('hidden');
+  marsOverlay.classList.add('hidden');
+  marsOverlay.classList.remove('flex');
+  marsOverlay.style.display = 'none';
+}
 
-    function showAdzanOverlay(namaSholat, jamSholat) {
-      hideMarsOverlay();
-      adzanTitle.textContent = `ADZAN ${namaSholat.toUpperCase()}`;
-      adzanClock.textContent = `${jamSholat} WIB`;
+function hideAdzanOverlay() {
+  try {
+    adzanAudio.pause();
+    adzanAudio.currentTime = 0;
+  } catch (e) {}
+  adzanOverlay.classList.add('hidden');
+  adzanOverlay.classList.remove('flex');
+  adzanOverlay.style.display = 'none';
+}
+
+    function showAdzanOverlay() {
+      if (marsActive) hideMarsOverlay();
+
+      adzanActive = true;
+      updateAdzanBtnUI();
+
+      const now = new Date();
+      const jam = String(now.getHours()).padStart(2, '0');
+      const menit = String(now.getMinutes()).padStart(2, '0');
+      adzanTitle.textContent = 'WAKTUNYA ADZAN';
+      adzanClock.textContent = `${jam}:${menit} WIB`;
+
       adzanOverlay.classList.remove('hidden');
       adzanOverlay.classList.add('flex');
+      adzanOverlay.style.display = 'flex';
 
-      adzanAudio.currentTime = 0;
-      adzanAudio.play().catch((err) => {
-        console.warn('Audio adzan gagal otomatis:', err);
-      });
-
-      marsStatus.textContent = `Adzan ${namaSholat}`;
-      marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
+      try {
+        adzanAudio.muted = false;
+        adzanAudio.volume = 1.0;
+        adzanAudio.currentTime = 0;
+        adzanAudio.play().catch((err) => {
+          console.warn('Audio adzan gagal:', err);
+        });
+      } catch (e) {
+        console.warn('Error audio adzan:', e);
+      }
     }
 
     function hideAdzanOverlay() {
-      adzanAudio.pause();
-      adzanAudio.currentTime = 0;
+      adzanActive = false;
+      updateAdzanBtnUI();
+      try {
+        adzanAudio.pause();
+        adzanAudio.currentTime = 0;
+      } catch (e) {}
       adzanOverlay.classList.add('hidden');
       adzanOverlay.classList.remove('flex');
-      if (marsEnabled) {
-        marsStatus.textContent = 'Mars & Adzan';
-        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-      }
+      adzanOverlay.style.display = 'none';
     }
 
-    function playMarsPSI() {
-      if (!marsEnabled) return;
-      if (!adzanOverlay.classList.contains('hidden')) return;
+ // Event Listener Tombol Mars
+marsToggleBtn.addEventListener('click', () => {
+  if (!marsActive) {
+    marsActive = true;
+    updateMarsBtnUI();
+    showMarsOverlay();
+  } else {
+    marsActive = false;
+    updateMarsBtnUI();
+    hideMarsOverlay();
+  }
+});
+closeMarsBtn.addEventListener('click', hideMarsOverlay);
+marsVideo.addEventListener('ended', hideMarsOverlay);
+marsVideo.addEventListener('error', () => marsErrorMsg.classList.remove('hidden'));
 
-      showMarsOverlay();
-      marsVideo.load();
-      marsVideo.currentTime = 0;
+// Event Listener Tombol Adzan
+adzanToggleBtn.addEventListener('click', () => {
+  if (!adzanActive) {
+    adzanActive = true;
+    updateAdzanBtnUI();
+    showAdzanOverlay();
+  } else {
+    adzanActive = false;
+    updateAdzanBtnUI();
+    hideAdzanOverlay();
+  }
+});
+closeAdzanBtn.addEventListener('click', hideAdzanOverlay);
+adzanAudio.addEventListener('ended', hideAdzanOverlay);
 
-      const playPromise = marsVideo.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            marsStatus.textContent = 'Playing...';
-            marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
-          })
-          .catch((err) => {
-            console.warn('Gagal play otomatis:', err);
-            marsVideo.muted = true;
-            marsVideo.play().catch(() => {
-              marsErrorMsg.classList.remove('hidden');
-            });
-          });
-      }
-    }
-
-    marsVideo.addEventListener('error', (e) => {
-      console.error('Error memuat video Mars PSI:', e);
-      marsErrorMsg.classList.remove('hidden');
-    });
-
-    marsVideo.addEventListener('ended', () => {
-      hideMarsOverlay();
-      if (marsEnabled) {
-        marsStatus.textContent = 'Mars & Adzan';
-        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-      }
-    });
-
-    adzanAudio.addEventListener('ended', hideAdzanOverlay);
-    closeAdzanBtn.addEventListener('click', hideAdzanOverlay);
-
-    closeMarsBtn.addEventListener('click', () => {
-      hideMarsOverlay();
-      if (marsEnabled) {
-        marsStatus.textContent = 'Mars & Adzan';
-        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-      }
-    });
-
-    marsToggleBtn.addEventListener('click', () => {
-      if (!marsEnabled) {
-        marsEnabled = true;
-        marsVideo.muted = false;
-        adzanAudio.load();
-        playMarsPSI();
-        clearInterval(marsTimer);
-        marsTimer = setInterval(playMarsPSI, MARS_INTERVAL_MS);
-      } else {
-        marsEnabled = false;
-        clearInterval(marsTimer);
-        hideMarsOverlay();
-        hideAdzanOverlay();
-        marsStatus.textContent = 'Mars PSI';
-        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
-      }
-    });
-
-    // ================= WELCOME SCREEN: FULLSCREEN + AKTIFKAN SUARA =================
+    // ================= WELCOME SCREEN: FULLSCREEN SAJA =================
     const welcomeOverlay = document.getElementById('welcomeOverlay');
 
     function enterFullscreen() {
@@ -447,67 +485,21 @@
 
     welcomeOverlay.addEventListener('click', () => {
       enterFullscreen();
-
-      marsEnabled = true;
-      marsVideo.muted = false;
-      adzanAudio.load();
-
-      marsStatus.textContent = 'Mars & Adzan';
-      marsDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-
-      clearInterval(marsTimer);
-      marsTimer = setInterval(playMarsPSI, MARS_INTERVAL_MS);
-
       welcomeOverlay.classList.add('hidden');
+      welcomeOverlay.style.display = 'none';
     });
 
-    // ================= JADWAL SHOLAT KOTA CILEGON (API ALADHAN - KEMENAG RI) =================
-    async function fetchPrayerTimes() {
-      try {
-        const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cilegon&country=Indonesia&method=20');
-        if (!res.ok) throw new Error('Gagal mengambil jadwal sholat');
-        const json = await res.json();
-        const t = json.data.timings;
-        prayerTimes = {
-          Subuh: t.Fajr.slice(0, 5),
-          Dzuhur: t.Dhuhr.slice(0, 5),
-          Ashar: t.Asr.slice(0, 5),
-          Maghrib: t.Maghrib.slice(0, 5),
-          Isya: t.Isha.slice(0, 5)
-        };
-        console.log('Jadwal sholat berhasil dimuat:', prayerTimes);
-      } catch (err) {
-        console.error('Error jadwal sholat:', err);
-      }
-    }
-
-    fetchPrayerTimes();
-    setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
-
-    // ================= JAM, TANGGAL & PENGECEKAN WAKTU ADZAN =================
+    // ================= JAM & TANGGAL =================
     function updateClock() {
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
       const menit = String(now.getMinutes()).padStart(2, '0');
       const detik = String(now.getSeconds()).padStart(2, '0');
-      const hhmm = `${jam}:${menit}`;
       document.getElementById('clock').textContent = `${jam}:${menit}:${detik}`;
 
       const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
       const tanggal = now.toLocaleDateString('id-ID', options);
       document.getElementById('date').textContent = `${tanggal} • WIB`;
-
-      // Cek waktu sholat otomatis (aman walau TV sempat lag 1-2 detik)
-      if (marsEnabled) {
-        for (const [nama, waktu] of Object.entries(prayerTimes)) {
-          const triggerKey = `${now.toDateString()}-${nama}`;
-          if (hhmm === waktu && lastAdzanTriggered !== triggerKey) {
-            lastAdzanTriggered = triggerKey;
-            showAdzanOverlay(nama, waktu);
-            break;
-          }
-        }
-      }
     }
 
     setInterval(updateClock, 1000);
