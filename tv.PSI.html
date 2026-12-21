@@ -307,13 +307,13 @@
     </div>
   </footer>
 
-  <!-- ================= SCRIPT ================= -->
+<!-- ================= SCRIPT ================= -->
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLYdIUvEF67n4AcodaJkyLwfC1ffGsv-2rgR3spmRaZviRlWhRC9JxkvKhdrsJnfyP/exec';
     const SLIDE_DURATION_MS = 7000;
     const SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
-    // ================= PENGATURAN MANUAL: 2 TOMBOL (MARS & ADZAN) =================
+    // ================= PENGATURAN 2 TOMBOL: MARS & ADZAN =================
     const marsOverlay = document.getElementById('marsOverlay');
     const marsVideo = document.getElementById('marsVideo');
     const marsErrorMsg = document.getElementById('marsErrorMsg');
@@ -333,6 +333,8 @@
 
     let marsActive = false;
     let adzanActive = false;
+    let prayerTimes = {};
+    let lastAdzanTriggered = '';
 
     function updateMarsBtnUI() {
       if (marsActive) {
@@ -357,8 +359,6 @@
     function showMarsOverlay() {
       if (adzanActive) hideAdzanOverlay();
 
-      marsActive = true;
-      updateMarsBtnUI();
       marsErrorMsg.classList.add('hidden');
       marsOverlay.classList.remove('hidden');
       marsOverlay.classList.add('flex');
@@ -379,38 +379,26 @@
       }
     }
 
-function hideMarsOverlay() {
-  try {
-    marsVideo.pause();
-    marsVideo.currentTime = 0;
-  } catch (e) {}
-  marsErrorMsg.classList.add('hidden');
-  marsOverlay.classList.add('hidden');
-  marsOverlay.classList.remove('flex');
-  marsOverlay.style.display = 'none';
-}
+    function hideMarsOverlay() {
+      try {
+        marsVideo.pause();
+        marsVideo.currentTime = 0;
+      } catch (e) {}
+      marsErrorMsg.classList.add('hidden');
+      marsOverlay.classList.add('hidden');
+      marsOverlay.classList.remove('flex');
+      marsOverlay.style.display = 'none';
+    }
 
-function hideAdzanOverlay() {
-  try {
-    adzanAudio.pause();
-    adzanAudio.currentTime = 0;
-  } catch (e) {}
-  adzanOverlay.classList.add('hidden');
-  adzanOverlay.classList.remove('flex');
-  adzanOverlay.style.display = 'none';
-}
-
-    function showAdzanOverlay() {
+    function showAdzanOverlay(namaSholat = '', jamSholat = '') {
       if (marsActive) hideMarsOverlay();
-
-      adzanActive = true;
-      updateAdzanBtnUI();
 
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
       const menit = String(now.getMinutes()).padStart(2, '0');
-      adzanTitle.textContent = 'WAKTUNYA ADZAN';
-      adzanClock.textContent = `${jam}:${menit} WIB`;
+
+      adzanTitle.textContent = namaSholat ? `ADZAN ${namaSholat.toUpperCase()}` : 'WAKTUNYA ADZAN';
+      adzanClock.textContent = jamSholat ? `${jamSholat} WIB` : `${jam}:${menit} WIB`;
 
       adzanOverlay.classList.remove('hidden');
       adzanOverlay.classList.add('flex');
@@ -429,8 +417,6 @@ function hideAdzanOverlay() {
     }
 
     function hideAdzanOverlay() {
-      adzanActive = false;
-      updateAdzanBtnUI();
       try {
         adzanAudio.pause();
         adzanAudio.currentTime = 0;
@@ -440,36 +426,59 @@ function hideAdzanOverlay() {
       adzanOverlay.style.display = 'none';
     }
 
- // Event Listener Tombol Mars
-marsToggleBtn.addEventListener('click', () => {
-  if (!marsActive) {
-    marsActive = true;
-    updateMarsBtnUI();
-    showMarsOverlay();
-  } else {
-    marsActive = false;
-    updateMarsBtnUI();
-    hideMarsOverlay();
-  }
-});
-closeMarsBtn.addEventListener('click', hideMarsOverlay);
-marsVideo.addEventListener('ended', hideMarsOverlay);
-marsVideo.addEventListener('error', () => marsErrorMsg.classList.remove('hidden'));
+    // Event Listener Tombol Mars (Tetap ON setelah video selesai / ditutup)
+    marsToggleBtn.addEventListener('click', () => {
+      if (!marsActive) {
+        marsActive = true;
+        updateMarsBtnUI();
+        showMarsOverlay();
+      } else {
+        marsActive = false;
+        updateMarsBtnUI();
+        hideMarsOverlay();
+      }
+    });
+    closeMarsBtn.addEventListener('click', hideMarsOverlay);
+    marsVideo.addEventListener('ended', hideMarsOverlay);
+    marsVideo.addEventListener('error', () => marsErrorMsg.classList.remove('hidden'));
 
-// Event Listener Tombol Adzan
-adzanToggleBtn.addEventListener('click', () => {
-  if (!adzanActive) {
-    adzanActive = true;
-    updateAdzanBtnUI();
-    showAdzanOverlay();
-  } else {
-    adzanActive = false;
-    updateAdzanBtnUI();
-    hideAdzanOverlay();
-  }
-});
-closeAdzanBtn.addEventListener('click', hideAdzanOverlay);
-adzanAudio.addEventListener('ended', hideAdzanOverlay);
+    // Event Listener Tombol Adzan (Tetap ON & otomatis bunyi di jadwal sholat berikutnya)
+    adzanToggleBtn.addEventListener('click', () => {
+      if (!adzanActive) {
+        adzanActive = true;
+        updateAdzanBtnUI();
+        showAdzanOverlay();
+      } else {
+        adzanActive = false;
+        updateAdzanBtnUI();
+        hideAdzanOverlay();
+      }
+    });
+    closeAdzanBtn.addEventListener('click', hideAdzanOverlay);
+    adzanAudio.addEventListener('ended', hideAdzanOverlay);
+
+    // ================= JADWAL SHOLAT KOTA CILEGON (API ALADHAN - KEMENAG RI) =================
+    async function fetchPrayerTimes() {
+      try {
+        const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cilegon&country=Indonesia&method=20');
+        if (!res.ok) throw new Error('Gagal mengambil jadwal sholat');
+        const json = await res.json();
+        const t = json.data.timings;
+        prayerTimes = {
+          Subuh: t.Fajr.slice(0, 5),
+          Dzuhur: t.Dhuhr.slice(0, 5),
+          Ashar: t.Asr.slice(0, 5),
+          Maghrib: t.Maghrib.slice(0, 5),
+          Isya: t.Isha.slice(0, 5)
+        };
+        console.log('Jadwal sholat Cilegon:', prayerTimes);
+      } catch (err) {
+        console.error('Error jadwal sholat:', err);
+      }
+    }
+
+    fetchPrayerTimes();
+    setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000);
 
     // ================= WELCOME SCREEN: FULLSCREEN SAJA =================
     const welcomeOverlay = document.getElementById('welcomeOverlay');
@@ -489,17 +498,30 @@ adzanAudio.addEventListener('ended', hideAdzanOverlay);
       welcomeOverlay.style.display = 'none';
     });
 
-    // ================= JAM & TANGGAL =================
+    // ================= JAM, TANGGAL & PEMICU ADZAN OTOMATIS =================
     function updateClock() {
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
       const menit = String(now.getMinutes()).padStart(2, '0');
       const detik = String(now.getSeconds()).padStart(2, '0');
+      const hhmm = `${jam}:${menit}`;
       document.getElementById('clock').textContent = `${jam}:${menit}:${detik}`;
 
       const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
       const tanggal = now.toLocaleDateString('id-ID', options);
       document.getElementById('date').textContent = `${tanggal} • WIB`;
+
+      // Cek waktu sholat otomatis jika tombol Adzan dalam kondisi ON
+      if (adzanActive) {
+        for (const [nama, waktu] of Object.entries(prayerTimes)) {
+          const triggerKey = `${now.toDateString()}-${nama}`;
+          if (hhmm === waktu && lastAdzanTriggered !== triggerKey) {
+            lastAdzanTriggered = triggerKey;
+            showAdzanOverlay(nama, waktu);
+            break;
+          }
+        }
+      }
     }
 
     setInterval(updateClock, 1000);
