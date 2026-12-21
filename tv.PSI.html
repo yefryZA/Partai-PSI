@@ -141,7 +141,7 @@
   <!-- ================= OVERLAY FULLSCREEN ADZAN ================= -->
   <div id="adzanOverlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-gradient-to-br from-emerald-950 via-zinc-950 to-black text-center p-8">
     <!-- Ganti src ke file MP3 kamu sendiri di GitHub Pages jika ada -->
-    <audio id="adzanAudio" preload="auto" src="https://yefryza.github.io/Partai-PSI/adzan.mp3"></audio>
+    <audio id="adzanAudio" preload="auto" src="https://www.islamcan.com/audio/adhan/azan1.mp3"></audio>
 
     <button id="closeAdzanBtn" type="button"
       class="absolute top-6 right-6 z-50 px-4 py-2 rounded-full bg-zinc-800 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-widest border border-emerald-500/40 transition cursor-pointer">
@@ -265,7 +265,7 @@
             <div class="text-lg xl:text-2xl font-black text-red-500 tracking-wide leading-tight mt-0.5 whitespace-nowrap">
               0899 - 5591 - 904
             </div>
-          </div>
+          </div>        
         </div>
       </div>
 
@@ -320,8 +320,7 @@
     const adzanAudio = document.getElementById('adzanAudio');
     const adzanTitle = document.getElementById('adzanTitle');
     const adzanClock = document.getElementById('adzanClock');
-    const closeAdzanBtn = document.getElementById('closeAdzanBtn');
-    const nextPrayerInfo = document.getElementById('nextPrayerInfo');
+    const closeAdzanBtn = document.getElementById('closeAdzanBtn');    
 
     let marsEnabled = false;
     let marsTimer = null;
@@ -472,36 +471,25 @@
     });
 
     // ================= JADWAL SHOLAT KOTA CILEGON (API ALADHAN - KEMENAG RI) =================
-    async function fetchPrayerTimes() {
-      try {
-        const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cilegon&country=Indonesia&method=20');
-        if (!res.ok) throw new Error('Gagal mengambil jadwal sholat');
-        const json = await res.json();
-        const t = json.data.timings;
-        // Ambil format HH:MM saja
-        prayerTimes = {
-          Subuh: t.Fajr.slice(0, 5),
-          Dzuhur: t.Dhuhr.slice(0, 5),
-          Ashar: t.Asr.slice(0, 5),
-          Maghrib: t.Maghrib.slice(0, 5),
-          Isya: t.Isha.slice(0, 5)
-        };
-        updateNextPrayerDisplay();
-      } catch (err) {
-        console.error('Error jadwal sholat:', err);
-        nextPrayerInfo.textContent = 'Offline';
-      }
-    }
+async function fetchPrayerTimes() {
+  try {
+    const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cilegon&country=Indonesia&method=20');
+    if (!res.ok) throw new Error('Gagal mengambil jadwal sholat');
+    const json = await res.json();
+    const t = json.data.timings;
+    prayerTimes = {
+      Subuh: t.Fajr.slice(0, 5),
+      Dzuhur: t.Dhuhr.slice(0, 5),
+      Ashar: t.Asr.slice(0, 5),
+      Maghrib: t.Maghrib.slice(0, 5),
+      Isya: t.Isha.slice(0, 5)
+    };
+    console.log('Jadwal sholat berhasil dimuat:', prayerTimes);
+  } catch (err) {
+    console.error('Error jadwal sholat:', err);
+  }
+}
 
-    function updateNextPrayerDisplay() {
-      const entries = Object.entries(prayerTimes);
-      if (!entries.length) return;
-      const now = new Date();
-      const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      const next = entries.find(([, time]) => time > nowStr) || entries[0];
-      nextPrayerInfo.textContent = `${next[0]} • ${next[1]} WIB`;
-    }
 
     fetchPrayerTimes();
     // Perbarui jadwal setiap 6 jam agar tetap akurat saat berganti hari
@@ -520,19 +508,19 @@
       const tanggal = now.toLocaleDateString('id-ID', options);
       document.getElementById('date').textContent = `${tanggal} • WIB`;
 
-      // Cek apakah sudah masuk waktu sholat
-      if (marsEnabled && detik === '00') {
-        updateNextPrayerDisplay();
-        for (const [nama, waktu] of Object.entries(prayerTimes)) {
-          const triggerKey = `${now.toDateString()}-${nama}`;
-          if (hhmm === waktu && lastAdzanTriggered !== triggerKey) {
-            lastAdzanTriggered = triggerKey;
-            showAdzanOverlay(nama, waktu);
-            break;
-          }
-        }
-      }
+     // Cek apakah sudah masuk waktu sholat (aman walau TV sempat lag 1-2 detik)
+if (marsEnabled) {
+  for (const [nama, waktu] of Object.entries(prayerTimes)) {
+    const triggerKey = `${now.toDateString()}-${nama}`;
+    if (hhmm === waktu && lastAdzanTriggered !== triggerKey) {
+      lastAdzanTriggered = triggerKey;
+      showAdzanOverlay(nama, waktu);
+      break;
     }
+  }
+}
+    }
+
     setInterval(updateClock, 1000);
     updateClock();
 
