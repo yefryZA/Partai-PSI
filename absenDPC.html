@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Absensi DPC & DPRt - PSI Kota Cilegon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .status-btn { transition: all 0.15s ease; }
+    .status-btn:active { transform: scale(0.95); }
+    .toast { transition: transform 0.25s ease, opacity 0.25s ease; }
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .logo-float { animation: floatSlow 3.5s ease-in-out infinite; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       VIEW 1: WELCOME SCREEN & PILIH DPC
+       ========================================================= -->
+  <div id="viewWelcome" class="min-h-screen bg-gradient-to-b from-red-800 via-red-600 to-rose-600 text-white flex flex-col">
+    <div class="max-w-md mx-auto w-full flex-1 flex flex-col px-5 pt-10 pb-8">
+
+      <!-- Logo & Judul -->
+      <div class="text-center space-y-3 mb-7">
+        <div class="logo-float inline-flex items-center justify-center w-24 h-24 mx-auto">
+          <img src="logo.jpeg" alt="Logo PSI" class="w-full h-full object-contain drop-shadow-xl" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden text-white font-black text-3xl drop-shadow-md">PSI</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight leading-tight">Absensi Digital DPC & DPRt</h1>
+       
+        </div>
+      </div>
+
+      <!-- Kartu Pilihan 8 DPC -->
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-4 shadow-2xl text-slate-800 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-700 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pilih Wilayah DPC
+          </span>
+          <span class="text-[10px] font-semibold text-slate-400">8 Kecamatan</span>
+        </div>
+        <div id="welcomeGridDPC" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Footer Welcome -->
+      <div class="mt-auto pt-8 text-center space-y-2">
+       <p class="text-[10px] text-red-100/80">&copy; 2026 DPD PSI Kota Cilegon</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: APLIKASI KHUSUS DPC (SETELAH LOGIN)
+       ========================================================= -->
+  <div id="viewApp" class="hidden min-h-screen flex flex-col pb-24">
+
+    <!-- HEADER APLIKASI DPC -->
+    <header class="bg-gradient-to-r from-red-700 via-red-600 to-rose-600 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="logo.jpeg" alt="Logo PSI" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 shrink-0" onerror="this.style.display='none'">
+          <div class="min-w-0">
+            <h1 id="headerTitleDPC" class="font-extrabold text-sm leading-tight truncate">DPC PSI</h1>
+            <p class="text-[10px] text-red-100 font-medium">Aplikasi Absensi DPC & DPRt</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="window.keluarDPC()" title="Ganti DPC" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 active:scale-95 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Ganti</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-md mx-auto w-full px-3.5 py-4 space-y-4 flex-1">
+
+      <!-- SUB-VIEW 2A: BERANDA DPC (BUAT KEGIATAN & RIWAYAT) -->
+      <div id="subViewHome" class="space-y-4 fade-in">
+
+        <!-- Banner Ringkas -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selamat Datang</p>
+            <h2 id="homeGreeting" class="font-black text-base text-slate-800">DPC Kecamatan</h2>
+            <p id="homeStats" class="text-[11px] text-slate-500 mt-0.5">0 kegiatan tercatat</p>
+          </div>
+          <span class="bg-red-950/90 border border-yellow-300/40 text-yellow-300 text-[9px] font-bold px-2 py-1 rounded-md shadow-[0_2px_0_rgba(69,10,10,0.9)] select-none shrink-0">
+            system by_yefry.ZA
+          </span>
+        </div>
+
+        <!-- Tombol Buat Kegiatan Baru -->
+        <button type="button" onclick="window.bukaModalBuatKegiatan()" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold text-sm py-4 px-5 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span>Buat Kegiatan Baru</span>
+        </button>
+
+        <!-- Riwayat Kegiatan DPC Ini -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="history" class="w-4 h-4 text-red-600"></i> Riwayat Kegiatan
+            </h3>
+            <span class="text-[10px] text-slate-400">Tap untuk buka / edit</span>
+          </div>
+          <div id="listRiwayatDPC" class="space-y-2.5"></div>
+        </section>
+
+      </div>
+
+      <!-- SUB-VIEW 2B: FORM ABSENSI KEGIATAN -->
+      <div id="subViewForm" class="hidden space-y-4 fade-in">
+
+        <!-- Navigasi Kembali + Info Kegiatan -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="window.kembaliKeBeranda()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-red-600 bg-slate-100 px-2.5 py-1.5 rounded-lg active:scale-95">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali
+            </button>
+            <span id="formStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div>
+            <h2 id="formJudulKegiatan" class="font-extrabold text-sm text-slate-800 leading-snug">Nama Kegiatan</h2>
+            <p id="formMetaKegiatan" class="text-[11px] text-slate-500 mt-0.5">Tanggal • Lokasi</p>
+          </div>
+        </div>
+
+        <!-- Tombol Absensi Pengurus DPD Hadir -->
+        <button type="button" onclick="window.bukaModalDPD()" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs py-3 px-4 rounded-2xl shadow-md flex items-center justify-between transition active:scale-[0.98]">
+          <span class="flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            Absensi Pengurus DPD yang Hadir
+          </span>
+          <span id="badgeCountDPD" class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0 Hadir</span>
+        </button>
+
+        <!-- KARTU PENGURUS WAJIB DPC -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-red-400">Pengurus Wajib</div>
+              <h2 id="titleDPCForm" class="font-extrabold text-sm">DPC Kecamatan</h2>
+            </div>
+            <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full font-semibold">5 Wajib</span>
+          </div>
+
+          <div id="listWajibDPC" class="p-3.5 space-y-2.5"></div>
+
+          <!-- Tambah Manual DPC -->
+          <div class="px-3.5 pb-4 pt-1 border-t border-slate-100 bg-slate-50/70 space-y-2">
+            <div class="text-[11px] font-bold text-slate-600 pt-2">Tambah Manual DPC (di luar 5 wajib):</div>
+            <div class="flex flex-col gap-2">
+              <input type="text" id="manDpcNama" placeholder="Nama lengkap..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <div class="flex gap-2">
+                <input type="text" id="manDpcJab" placeholder="Jabatan (mis: Anggota)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-red-500 focus:outline-none">
+                <button type="button" onclick="window.tambahManualDPC()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1 shrink-0 active:scale-95">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+                </button>
+              </div>
+            </div>
+            <div id="tagsManualDPC" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+        </section>
+
+        <!-- KARTU PENGURUS DPRt (KELURAHAN) -->
+        <section class="space-y-3">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700 px-1">
+            <i data-lucide="home" class="w-4 h-4"></i> Daftar DPRt / Kelurahan
+          </div>
+          <div id="listDPRT" class="space-y-3"></div>
+        </section>
+
+        <!-- TOMBOL SIMPAN ABSENSI -->
+        <div class="pt-2">
+          <button type="button" onclick="window.simpanAbsensiFinal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 px-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <i data-lucide="save" class="w-5 h-5"></i>
+            <span>Simpan Absensi</span>
+          </button>
+          <p class="text-[10px] text-center text-slate-400 mt-2">Setelah disimpan, kegiatan terkunci & bertanda <b>Sudah Diabsen</b>.</p>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODALS
+       ========================================================= -->
+
+  <!-- MODAL 1: PASSWORD LOGIN / EDIT -->
+  <div id="modalPassword" class="modal-backdrop fixed inset-0 z-[60] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center gap-3">
+        <div class="p-2.5 bg-red-600/20 text-red-400 rounded-xl">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="passModalTitle" class="font-extrabold text-sm">Masukkan Password</h3>
+          <p id="passModalSubtitle" class="text-[11px] text-slate-300">Verifikasi DPC</p>
+        </div>
+      </div>
+      <form id="formPassword" class="p-5 space-y-3.5">
+        <p id="passModalDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div>
+          <input type="password" id="inputPassword" placeholder="Masukkan password..." autocomplete="off" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          <p id="errorPassword" class="text-[11px] text-rose-600 font-bold mt-1.5 hidden">Password salah! Silakan coba lagi.</p>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="window.batalPassword()" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">
+            Batal
+          </button>
+          <button type="submit" id="passModalBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 shadow">
+            Masuk
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BUAT KEGIATAN BARU -->
+  <div id="modalBuatKegiatan" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-red-700 to-rose-600 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-sm flex items-center gap-2">
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i> Buat Kegiatan Baru
+          </h3>
+          <p id="subtitleBuatKegiatan" class="text-[11px] text-red-100">DPC Kecamatan</p>
+        </div>
+        <button type="button" onclick="window.closeModal('modalBuatKegiatan')" class="hover:bg-white/20 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formBuatKegiatan" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Kegiatan</label>
+          <input type="text" id="inputNamaKegiatan" required placeholder="Contoh: Rapat Koordinasi DPC" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+          <input type="date" id="inputTglKegiatan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Lokasi Kegiatan</label>
+          <input type="text" id="inputLokasiKegiatan" placeholder="Contoh: Basecamp DPC / Rumah Ketua" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+        <div class="pt-1 flex gap-2">
+          <button type="button" onclick="window.closeModal('modalBuatKegiatan')" class="flex-1 py-3 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">
+            Batal
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 shadow">
+            Buat & Mulai Absen
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ABSENSI PENGURUS DPD HADIR -->
+  <div id="modalDPD" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="bg-red-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-sm flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4"></i> Absensi Pengurus DPD Hadir
+          </h3>
+          <p class="text-[11px] text-red-100">Khusus DPD yang hadir di kegiatan DPC ini</p>
+        </div>
+        <button type="button" onclick="window.closeModal('modalDPD')" class="hover:bg-white/20 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="bodyListDPD" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 shrink-0">
+        <button type="button" onclick="window.closeModal('modalDPD'); window.showToast('Absensi DPD tersimpan');" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-3 rounded-xl">
+          Selesai & Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-10 opacity-0 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 z-50 pointer-events-none">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Tersimpan</span>
+  </div>
+
+  <!-- ================= FIREBASE & LOGIKA ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8kpAMYAg1tC_8AuiQo3N2ecdrd4XbfuQ",
+      authDomain: "pt-mbu.firebaseapp.com",
+      databaseURL: "https://pt-mbu-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pt-mbu",
+      storageBucket: "pt-mbu.firebasestorage.app",
+      messagingSenderId: "338793529445",
+      appId: "1:338793529445:web:e352eaef94d282c5ba468c",
+      measurementId: "G-B2TE3E40VF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const BASE_PATH = "psi_cilegon/absensi_kegiatan";
+
+    // === DAFTAR PASSWORD PER DPC (Ganti sesuai keinginan kamu) ===
+    const PASSWORD_DPC = {
+      "Cibeber": "cibeber123",
+      "Cilegon": "cilegon123",
+      "Citangkil": "citangkil123",
+      "Ciwandan": "ciwandan123",
+      "Gerogol": "gerogol123",
+      "Jombang": "jombang123",
+      "Pulomerak": "pulomerak123",
+      "Purwakarta": "purwakarta123"
+    };
+
+    const WILAYAH_CILEGON = {
+      "Cibeber": ["Bulakan", "Cibeber", "Cikerai", "Kalitimbang", "Karang Asem", "Kedaleman"],
+      "Cilegon": ["Bagendung", "Bendungan", "Ciwaduk", "Ketileng", "Sukmajaya", "Ciwedus"],
+      "Citangkil": ["Citangkil", "Deringo", "Kebonsari", "Lebak Denok", "Samangraya", "Tamanbaru", "Warnasari"],
+      "Ciwandan": ["Banjar Negara", "Gunung Sugih", "Kepuh", "Kubangsari", "Randakari", "Tegalratu"],
+      "Gerogol": ["Gerem", "Grogol", "Kotasari", "Rawa Arum"],
+      "Jombang": ["Gedong Dalem", "Jombang Wetan", "Masigit", "Panggung Rawi", "Sukmajaya"],
+      "Pulomerak": ["Lebak Gede", "Mekarsari", "Suralaya", "Tamansari"],
+      "Purwakarta": ["Kebondalem", "Kotabumi", "Pabean", "Purwakarta", "Ramanuju", "Tegal Bunder"]
+    };
+
+    const JABATAN_DPC_WAJIB = ["Ketua DPC", "Wakil Ketua DPC", "Sekretaris DPC", "Bendahara DPC", "Ketua OKK DPC"];
+    const JABATAN_DPRT_WAJIB = ["Ketua DPRt", "Sekretaris DPRt", "Bendahara DPRt"];
+    const STORAGE_KEY_DPC = "psi_cilegon_active_dpc";
+
+    let state = {
+      activeKec: localStorage.getItem(STORAGE_KEY_DPC) || "",
+      pengurusDPD: [],
+      kegiatan: {},
+      activeEventId: "",
+      unlockedEvents: new Set(),
+      pendingPassword: null
+    };
+    let toastTimer = null;
+
+    function normalizeStatus(val) {
+      if (val === true || val === 'H') return 'H';
+      if (val === 'S') return 'S';
+      return 'TH';
+    }
+
+    function isSudahAbsen(ev, kec) {
+      return Boolean(ev?.sudah_absen?.[kec]);
+    }
+
+    window.showToast = (msg = "Tersimpan") => {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('translate-y-10', 'opacity-0');
+      el.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-10', 'opacity-0');
+        el.classList.remove('translate-y-0', 'opacity-100');
+      }, 2000);
+    };
+
+    window.openModal = (id) => document.getElementById(id).classList.add('active');
+    window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+    function renderStatusButtons(currentStatus, onClickFn) {
+      const s = normalizeStatus(currentStatus);
+      return `
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1 shrink-0">
+          <button type="button" onclick="(${onClickFn})('H')" class="status-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${s==='H' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600'}">Hadir</button>
+          <button type="button" onclick="(${onClickFn})('S')" class="status-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${s==='S' ? 'bg-amber-500 text-white shadow' : 'text-slate-600'}">Sakit</button>
+          <button type="button" onclick="(${onClickFn})('TH')" class="status-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${s==='TH' ? 'bg-rose-600 text-white shadow' : 'text-slate-600'}">Tidak</button>
+        </div>
+      `;
+    }
+
+    // === RENDER WELCOME SCREEN ===
+    function renderWelcomeGrid() {
+      const grid = document.getElementById('welcomeGridDPC');
+      grid.innerHTML = Object.keys(WILAYAH_CILEGON).map(kec => `
+        <button type="button" onclick="window.pilihDPCAwal('${kec}')"
+          class="group bg-slate-50 hover:bg-red-600 border border-slate-200 hover:border-red-600 rounded-2xl p-3.5 text-left transition active:scale-95 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-red-100">DPC</div>
+            <div class="text-sm font-extrabold text-slate-800 group-hover:text-white leading-tight">${kec}</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0"></i>
+        </button>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function mintaPassword({ title, subtitle, desc, btnText, expectedPassword, onSuccess }) {
+      state.pendingPassword = { expectedPassword, onSuccess };
+      document.getElementById('passModalTitle').textContent = title;
+      document.getElementById('passModalSubtitle').textContent = subtitle;
+      document.getElementById('passModalDesc').innerHTML = desc;
+      document.getElementById('passModalBtn').textContent = btnText;
+      document.getElementById('inputPassword').value = "";
+      document.getElementById('errorPassword').classList.add('hidden');
+      openModal('modalPassword');
+      setTimeout(() => document.getElementById('inputPassword').focus(), 150);
+    }
+
+    window.batalPassword = () => {
+      state.pendingPassword = null;
+      closeModal('modalPassword');
+    };
+
+    document.getElementById('formPassword').onsubmit = (e) => {
+      e.preventDefault();
+      if (!state.pendingPassword) return;
+      const val = document.getElementById('inputPassword').value.trim();
+      if (val !== state.pendingPassword.expectedPassword) {
+        document.getElementById('errorPassword').classList.remove('hidden');
+        return;
+      }
+      const cb = state.pendingPassword.onSuccess;
+      state.pendingPassword = null;
+      closeModal('modalPassword');
+      if (typeof cb === 'function') cb();
+    };
+
+    window.pilihDPCAwal = (kec) => {
+      mintaPassword({
+        title: `Login DPC ${kec}`,
+        subtitle: "Akses Aplikasi Wilayah",
+        desc: `Masukkan password khusus <b>DPC Kecamatan ${kec}</b> untuk membuka aplikasi absensi.`,
+        btnText: "Masuk",
+        expectedPassword: PASSWORD_DPC[kec],
+        onSuccess: () => {
+          state.activeKec = kec;
+          localStorage.setItem(STORAGE_KEY_DPC, kec);
+          masukKeAplikasi();
+        }
+      });
+    };
+
+    window.keluarDPC = () => {
+      localStorage.removeItem(STORAGE_KEY_DPC);
+      state.activeKec = "";
+      state.activeEventId = "";
+      document.getElementById('viewApp').classList.add('hidden');
+      document.getElementById('viewWelcome').classList.remove('hidden');
+      renderWelcomeGrid();
+    };
+
+    function masukKeAplikasi() {
+      const kec = state.activeKec;
+      document.getElementById('viewWelcome').classList.add('hidden');
+      document.getElementById('viewApp').classList.remove('hidden');
+      document.getElementById('headerTitleDPC').textContent = `DPC ${kec}`;
+      document.getElementById('homeGreeting').textContent = `DPC Kecamatan ${kec}`;
+      document.getElementById('subtitleBuatKegiatan').textContent = `DPC Kecamatan ${kec}`;
+      window.kembaliKeBeranda();
+    }
+
+    window.kembaliKeBeranda = () => {
+      state.activeEventId = "";
+      document.getElementById('subViewForm').classList.add('hidden');
+      document.getElementById('subViewHome').classList.remove('hidden');
+      renderRiwayatDPC();
+    };
+
+    // === LISTEN FIREBASE ===
+    onValue(ref(db, BASE_PATH), (snapshot) => {
+      const data = snapshot.val() || {};
+      const rawDPD = data.pengurus_dpd ? Object.values(data.pengurus_dpd) : [];
+      state.pengurusDPD = rawDPD.sort((a, b) => (a.urutan || 99) - (b.urutan || 99));
+      state.kegiatan = data.kegiatan || {};
+
+      if (state.activeKec) {
+        renderRiwayatDPC();
+        if (state.activeEventId) {
+          if (state.kegiatan[state.activeEventId]) {
+            renderForm();
+            if (document.getElementById('modalDPD').classList.contains('active')) renderListDPD();
+          } else {
+            window.kembaliKeBeranda();
+          }
+        }
+      }
+    });
+
+    // === RIWAYAT KEGIATAN DPC ===
+    function renderRiwayatDPC() {
+      const kec = state.activeKec;
+      if (!kec) return;
+      const entries = Object.entries(state.kegiatan)
+        .filter(([_, k]) => k.jenis === 'DPC' && (!k.owner_dpc || k.owner_dpc === kec))
+        .reverse();
+
+      document.getElementById('homeStats').textContent = `${entries.length} kegiatan DPC tercatat`;
+      const container = document.getElementById('listRiwayatDPC');
+
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200 space-y-1.5">
+            <i data-lucide="calendar-x" class="w-8 h-8 text-slate-300 mx-auto"></i>
+            <p class="text-xs font-bold text-slate-600">Belum ada kegiatan</p>
+            <p class="text-[11px] text-slate-400">Tap tombol <b>Buat Kegiatan Baru</b> di atas untuk mulai absensi.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = entries.map(([id, k]) => {
+        const sudah = isSudahAbsen(k, kec);
+        return `
+          <button type="button" onclick="window.bukaKegiatan('${id}')"
+            class="w-full text-left bg-white hover:bg-red-50/40 border ${sudah ? 'border-emerald-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                ${sudah
+                  ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">✅ Sudah Diabsen</span>`
+                  : `<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Belum Disimpan</span>`
+                }
+              </div>
+              <div class="font-extrabold text-sm text-slate-800 truncate">${k.nama}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">${k.tanggal} • ${k.lokasi || '-'}</div>
+            </div>
+            <i data-lucide="${sudah ? 'lock' : 'chevron-right'}" class="w-4 h-4 ${sudah ? 'text-emerald-600' : 'text-slate-400'} shrink-0"></i>
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // === BUAT KEGIATAN BARU ===
+    window.bukaModalBuatKegiatan = () => {
+      document.getElementById('inputNamaKegiatan').value = "";
+      document.getElementById('inputTglKegiatan').value = new Date().toISOString().split('T')[0];
+      document.getElementById('inputLokasiKegiatan').value = "";
+      openModal('modalBuatKegiatan');
+      setTimeout(() => document.getElementById('inputNamaKegiatan').focus(), 150);
+    };
+
+    document.getElementById('formBuatKegiatan').onsubmit = (e) => {
+      e.preventDefault();
+      const nama = document.getElementById('inputNamaKegiatan').value.trim();
+      const tanggal = document.getElementById('inputTglKegiatan').value;
+      const lokasi = document.getElementById('inputLokasiKegiatan').value.trim();
+      if (!nama) return;
+
+      const newRef = push(ref(db, `${BASE_PATH}/kegiatan`));
+      const payload = {
+        nama,
+        tanggal,
+        lokasi,
+        jenis: "DPC",
+        owner_dpc: state.activeKec,
+        hadir_dpd: {},
+        hadir_dpd_dpc: {},
+        hadir_dpc: {},
+        hadir_dprt: {},
+        sudah_absen: {}
+      };
+      set(newRef, payload).then(() => {
+        closeModal('modalBuatKegiatan');
+        state.activeEventId = newRef.key;
+        document.getElementById('subViewHome').classList.add('hidden');
+        document.getElementById('subViewForm').classList.remove('hidden');
+        renderForm();
+        showToast("Kegiatan baru dibuat!");
+      });
+    };
+
+    // === BUKA KEGIATAN (DENGAN PROTEKSI PASSWORD JIKA SUDAH DIABSEN) ===
+    window.bukaKegiatan = (evId) => {
+      const ev = state.kegiatan[evId];
+      const kec = state.activeKec;
+      if (!ev) return;
+
+      const buka = () => {
+        state.activeEventId = evId;
+        document.getElementById('subViewHome').classList.add('hidden');
+        document.getElementById('subViewForm').classList.remove('hidden');
+        renderForm();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      if (isSudahAbsen(ev, kec) && !state.unlockedEvents.has(`${evId}|${kec}`)) {
+        mintaPassword({
+          title: "Data Sudah Diabsen",
+          subtitle: "Apakah akan diedit?",
+          desc: `Absensi <b>${ev.nama}</b> sudah disimpan sebelumnya. Masukkan password <b>DPC ${kec}</b> untuk membuka & mengedit.`,
+          btnText: "Ya, Edit Data",
+          expectedPassword: PASSWORD_DPC[kec],
+          onSuccess: () => {
+            state.unlockedEvents.add(`${evId}|${kec}`);
+            buka();
+          }
+        });
+      } else {
+        buka();
+      }
+    };
+
+    // === ABSENSI DPD HADIR ===
+    function updateBadgeDPD() {
+      const ev = state.kegiatan[state.activeEventId];
+      const hadirCount = Object.values(ev?.hadir_dpd_dpc || {}).filter(v => normalizeStatus(v) === 'H').length;
+      const el = document.getElementById('badgeCountDPD');
+      if (el) el.textContent = `${hadirCount} Hadir`;
+    }
+
+    window.bukaModalDPD = () => {
+      if (!state.activeEventId) return;
+      renderListDPD();
+      openModal('modalDPD');
+    };
+
+    function renderListDPD() {
+      const ev = state.kegiatan[state.activeEventId];
+      const body = document.getElementById('bodyListDPD');
+      if (state.pengurusDPD.length === 0) {
+        body.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Data pengurus DPD belum tersedia.</p>`;
+        return;
+      }
+      body.innerHTML = state.pengurusDPD.map((p, idx) => {
+        const st = normalizeStatus(ev?.hadir_dpd_dpc?.[p.id]);
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-red-600 truncate">${idx + 1}. ${p.jabatan}</div>
+              <div class="text-xs font-extrabold text-slate-800 truncate">${p.nama}</div>
+            </div>
+            ${renderStatusButtons(st, `(val) => window.setDPDDiDPC('${p.id}', val)`)}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // === RENDER FORM ABSENSI ===
+    function renderForm() {
+      const evId = state.activeEventId;
+      const kec = state.activeKec;
+      const ev = state.kegiatan[evId];
+      if (!ev || !kec) return;
+
+      document.getElementById('formJudulKegiatan').textContent = ev.nama;
+      document.getElementById('formMetaKegiatan').textContent = `${ev.tanggal} • ${ev.lokasi || '-'}`;
+      document.getElementById('titleDPCForm').textContent = `DPC Kecamatan ${kec}`;
+
+      const badge = document.getElementById('formStatusBadge');
+      if (isSudahAbsen(ev, kec)) {
+        badge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+        badge.textContent = "✅ Sudah Diabsen";
+      } else {
+        badge.className = "text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700";
+        badge.textContent = "Draft / Belum Disimpan";
+      }
+
+      updateBadgeDPD();
+
+      // 5 Wajib DPC
+      document.getElementById('listWajibDPC').innerHTML = JABATAN_DPC_WAJIB.map((jab, idx) => {
+        const wk = `w_${idx}`;
+        const st = normalizeStatus(ev.hadir_dpc?.[kec]?.wajib?.[wk]);
+        return `
+          <div class="flex flex-col gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-800">${idx + 1}. ${jab}</div>
+            <div class="flex justify-end">
+              ${renderStatusButtons(st, `(val) => window.setDPC('${wk}', val)`)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Manual DPC
+      const manuals = ev.hadir_dpc?.[kec]?.manual || {};
+      document.getElementById('tagsManualDPC').innerHTML = Object.entries(manuals).map(([mid, item]) => {
+        const nm = typeof item === 'object' ? item.nama : item;
+        const jb = typeof item === 'object' ? (item.jabatan || 'Anggota') : 'Anggota';
+        return `
+          <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1 rounded-full">
+            ${nm} <span class="font-medium text-amber-600">(${jb})</span>
+            <button type="button" onclick="window.hapusManualDPC('${mid}')" class="ml-0.5 text-amber-700 hover:text-red-600 font-black">&times;</button>
+          </span>
+        `;
+      }).join("");
+
+      // DPRt / Kelurahan
+      document.getElementById('listDPRT').innerHTML = (WILAYAH_CILEGON[kec] || []).map(kel => {
+        const kelRows = JABATAN_DPRT_WAJIB.map((jab, i) => {
+          const wk = `w_${i}`;
+          const st = normalizeStatus(ev.hadir_dprt?.[kec]?.[kel]?.wajib?.[wk]);
+          return `
+            <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-100 first:border-t-0">
+              <span class="text-xs font-bold text-slate-700">${jab.replace(' DPRt','')}</span>
+              ${renderStatusButtons(st, `(val) => window.setDPRT('${kel}', '${wk}', val)`)}
+            </div>
+          `;
+        }).join("");
+
+        const manKey = kel.replace(/\s/g, '');
+        const mDprt = ev.hadir_dprt?.[kec]?.[kel]?.manual || {};
+        const mTags = Object.entries(mDprt).map(([mid, item]) => {
+          const nm = typeof item === 'object' ? item.nama : item;
+          const jb = typeof item === 'object' ? (item.jabatan || 'Anggota') : 'Anggota';
+          return `
+            <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+              ${nm} (${jb})
+              <button type="button" onclick="window.hapusManualDPRT('${kel}','${mid}')" class="hover:text-red-600 font-black">&times;</button>
+            </span>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-emerald-700 text-white px-4 py-2.5 flex items-center justify-between">
+              <span class="font-extrabold text-xs">DPRt Kel. ${kel}</span>
+              <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">3 Wajib</span>
+            </div>
+            <div class="px-3.5 py-2">${kelRows}</div>
+            <div class="px-3.5 pb-3.5 pt-2 bg-slate-50 border-t border-slate-100 space-y-2">
+              <div class="flex gap-1.5">
+                <input type="text" id="man_dprt_${manKey}" placeholder="Nama..." class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="text" id="man_dprt_jab_${manKey}" placeholder="Jabatan..." class="w-24 px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button type="button" onclick="window.tambahManualDPRT('${kel}')" class="bg-emerald-700 text-white font-bold text-xs px-3 rounded-xl active:scale-95">+</button>
+              </div>
+              ${mTags ? `<div class="flex flex-wrap gap-1">${mTags}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // === MUTASI FIREBASE ===
+    window.setDPDDiDPC = (pId, val) => {
+      set(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/hadir_dpd_dpc/${pId}`), val === 'TH' ? null : val)
+        .then(() => showToast("Kehadiran DPD diperbarui"));
+    };
+
+    window.setDPC = (wk, val) => {
+      set(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/hadir_dpc/${state.activeKec}/wajib/${wk}`), val === 'TH' ? null : val)
+        .then(() => showToast(`DPC ${state.activeKec} tersimpan`));
+    };
+
+    window.tambahManualDPC = () => {
+      const elNama = document.getElementById('manDpcNama');
+      const elJab = document.getElementById('manDpcJab');
+      if (!elNama.value.trim()) return;
+      push(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/hadir_dpc/${state.activeKec}/manual`), {
+        nama: elNama.value.trim(),
+        jabatan: elJab.value.trim() || "Anggota / Tambahan"
+      }).then(() => {
+        elNama.value = "";
+        elJab.value = "";
+        showToast("Manual DPC ditambahkan");
+      });
+    };
+
+    window.hapusManualDPC = (mid) => {
+      set(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/hadir_dpc/${state.activeKec}/manual/${mid}`), null)
+        .then(() => showToast("Data dihapus"));
+    };
+
+    window.setDPRT = (kel, wk, val) => {
+      set(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/hadir_dprt/${state.activeKec}/${kel}/wajib/${wk}`), val === 'TH' ? null : val)
+        .then(() => showToast(`DPRt ${kel} tersimpan`));
+    };
+
+    window.tambahManualDPRT = (kel) => {
+      const manKey = kel.replace(/\s/g, '');
+      const elNama = document.getElementById(`man_dprt_${manKey}`);
+      const elJab = document.getElementById(`man_dprt_jab_${manKey}`);
+      if (!elNama.value.trim()) return;
+      push(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/hadir_dprt/${state.activeKec}/${kel}/manual`), {
+        nama: elNama.value.trim(),
+        jabatan: elJab.value.trim() || "Anggota / Tambahan"
+      }).then(() => {
+        elNama.value = "";
+        elJab.value = "";
+        showToast(`Manual DPRt ${kel} ditambahkan`);
+      });
+    };
+
+    window.hapusManualDPRT = (kel, mid) => {
+      set(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/hadir_dprt/${state.activeKec}/${kel}/manual/${mid}`), null)
+        .then(() => showToast("Data dihapus"));
+    };
+
+    window.simpanAbsensiFinal = () => {
+      if (!state.activeEventId || !state.activeKec) return;
+      const key = `${state.activeEventId}|${state.activeKec}`;
+      set(ref(db, `${BASE_PATH}/kegiatan/${state.activeEventId}/sudah_absen/${state.activeKec}`), true)
+        .then(() => {
+          state.unlockedEvents.delete(key);
+          showToast(`Absensi DPC ${state.activeKec} berhasil disimpan!`);
+          window.kembaliKeBeranda();
+        });
+    };
+
+    // === INISIALISASI ===
+    renderWelcomeGrid();
+    if (state.activeKec && PASSWORD_DPC[state.activeKec]) {
+      masukKeAplikasi();
+    }
+  </script>
+</body>
+</html>
