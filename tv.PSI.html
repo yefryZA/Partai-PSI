@@ -332,6 +332,7 @@
     const adzanDot = document.getElementById('adzanDot');
 
     let marsActive = false;
+    let lastMarsTriggered = '';
     let adzanActive = false;
     let prayerTimes = {};
     let lastAdzanTriggered = '';
@@ -426,14 +427,17 @@
       adzanOverlay.style.display = 'none';
     }
 
-    // Event Listener Tombol Mars (Tetap ON setelah video selesai / ditutup)
+    // Event Listener Tombol Mars (Tetap ON setelah video selesai / ditutup & auto-play tiap jam)
     marsToggleBtn.addEventListener('click', () => {
       if (!marsActive) {
         marsActive = true;
+        const now = new Date();
+        lastMarsTriggered = `${now.toDateString()}-${String(now.getHours()).padStart(2, '0')}`;
         updateMarsBtnUI();
         showMarsOverlay();
       } else {
         marsActive = false;
+        lastMarsTriggered = '';
         updateMarsBtnUI();
         hideMarsOverlay();
       }
@@ -498,7 +502,7 @@
       welcomeOverlay.style.display = 'none';
     });
 
-    // ================= JAM, TANGGAL & PEMICU ADZAN OTOMATIS =================
+    // ================= JAM, TANGGAL & PEMICU ADZAN / MARS OTOMATIS =================
     function updateClock() {
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
@@ -520,6 +524,15 @@
             showAdzanOverlay(nama, waktu);
             break;
           }
+        }
+      }
+
+    // Cek Mars PSI otomatis (menit :00 dan :59) jika tombol ON
+      if (marsActive && Number(menit) % 59 === 0 && detik === '00') {
+        const marsKey = `${now.toDateString()}-${jam}-${menit}`;
+        if (lastMarsTriggered !== marsKey) {
+          lastMarsTriggered = marsKey;
+          showMarsOverlay();
         }
       }
     }
