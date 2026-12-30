@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>KAS DPD PSI KOTA CILEGON</title>
+  <link rel="icon" type="image/png" href="https://yefryza.github.io/Partai-PSI/logo_psi.png" />
+  <link rel="apple-touch-icon" href="https://yefryza.github.io/Partai-PSI/logo_psi.png" />
+  <link rel="manifest" href="manifest_kas.json" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- jsPDF & AutoTable untuk Export PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- ========================================== -->
+  <!-- WELCOME SCREEN (GERBANG MASUK)             -->
+  <!-- ========================================== -->
+  <div id="welcomeScreen" class="fixed inset-0 bg-gradient-to-br from-slate-950 via-red-950 to-slate-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl space-y-5 my-auto">
+      <!-- Logo & Judul (Tanpa Box Putih) -->
+      <div class="text-center space-y-1.5">
+        <img src="https://yefryza.github.io/Partai-PSI/logo_psi.png" alt="Logo PSI" class="w-16 h-16 object-contain mx-auto" />
+        <h1 class="font-extrabold text-lg text-slate-900 tracking-tight pt-1">KAS DPD PSI KOTA CILEGON</h1>
+        <p class="text-xs text-slate-500">Sistem Transparansi Keuangan &amp; Kegiatan DPD PSI</p>
+      </div>
+
+      <!-- Tombol Akses Publik / Kader (Langsung Masuk) -->
+      <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center gap-2 text-emerald-800">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span class="text-xs font-bold">Akses Kader &amp; Publik</span>
+        </div>
+       
+        <button onclick="enterAsPublik()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+          <span>Masuk Mode Lihat Data</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+
+
+      <!-- Form Login Bendahara (Langsung Password) -->
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+          <i data-lucide="user-check" class="w-4 h-4 text-red-600 shrink-0"></i>
+          <div class="text-xs">
+            <p class="text-[10px] text-slate-400 font-semibold uppercase leading-none">Bendahara</p>
+            <p class="font-bold text-slate-800 mt-0.5">DONNI DAMARI</p>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-600 block mb-1">Password Bendahara</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="password" id="loginPassword" placeholder="Masukkan password..." class="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:border-red-600" required />
+          </div>
+        </div>
+        <button type="submit" id="btnLoginPengurus" class="w-full py-2.5 bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Masuk Mode Bendahara</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- HALAMAN UTAMA APLIKASI                     -->
+  <!-- ========================================== -->
+  <div id="mainApp" class="hidden">
+
+    <!-- HEADER (Logo Tanpa Box Putih) -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="https://yefryza.github.io/Partai-PSI/logo_psi.png" alt="Logo PSI" class="w-9 h-9 object-contain shrink-0" />
+          <div>
+            <h1 class="font-bold text-sm sm:text-base leading-tight">KAS DPD PSI KOTA CILEGON</h1>
+            <p id="headerUserBadge" class="text-[11px] text-slate-300">Mode: Publik (Lihat Data)</p>
+          </div>
+        </div>
+
+        <button onclick="logoutToWelcome()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="btnLogoutText">Menu Awal</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+      <!-- KARTU UTAMA: TOTAL SALDO & TOTAL KELUAR -->
+      <section class="bg-gradient-to-br from-red-700 via-red-800 to-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-4">
+        <div>
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-red-100 font-medium uppercase tracking-wider">Total Saldo Kas DPD PSI Saat Ini</p>
+            <span class="bg-white/15 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Real-Time</span>
+          </div>
+          <h2 id="displayTotalSaldo" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Rp 0</h2>
+        </div>
+
+        <!-- Baris Bawah: Total Keluar & Total Masuk -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/15">
+          <div class="bg-rose-500/20 border border-rose-400/30 rounded-2xl p-3">
+            <p class="text-[10px] text-rose-200 font-semibold uppercase flex items-center gap-1">
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-rose-300"></i> Total Dana Keluar
+            </p>
+            <p id="displayTotalKeluar" class="text-sm sm:text-base font-extrabold text-white mt-0.5 truncate">Rp 0</p>
+          </div>
+
+          <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200 font-semibold uppercase flex items-center gap-1">
+              <i data-lucide="arrow-down-left" class="w-3.5 h-3.5 text-emerald-300"></i> Total Dana Masuk
+            </p>
+            <p id="displayTotalMasuk" class="text-sm sm:text-base font-extrabold text-white mt-0.5 truncate">Rp 0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL AKSI BENDAHARA (Hanya Muncul Jika Login Firebase Auth) -->
+      <section id="adminActionPanel" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-700"></i>
+            Bendahara Aktif: <span id="activeAdminNameDisplay" class="underline">DONNI DAMARI</span>
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="openModalMasuk()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-xs transition">
+            <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+            <span>+ Masuk</span>
+          </button>
+          <button onclick="openModalKeluar()" class="bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-xs transition">
+            <i data-lucide="minus-circle" class="w-4 h-4 shrink-0"></i>
+            <span>- Keluar</span>
+          </button>
+          <button onclick="downloadLaporanKasPSIPDF()" class="bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-xs transition">
+            <i data-lucide="file-down" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span>Cetak PDF</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- FILTER & PENCARIAN RIWAYAT TRANSAKSI -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-4 h-4 text-red-600"></i>
+            Riwayat Kas &amp; Kegiatan (<span id="countTransaksi">0</span>)
+          </h3>
+          <span class="text-[11px] text-slate-500">Klik item untuk detail</span>
+        </div>
+
+        <!-- Pencarian & Filter Bulan -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2 relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchInput" oninput="renderTransaksiList()" placeholder="Cari kegiatan / keterangan..." class="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-red-500" />
+          </div>
+          <select id="filterBulan" onchange="renderTransaksiList()" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-red-500">
+            <option value="ALL">Semua Bulan</option>
+          </select>
+        </div>
+
+        <!-- Tab Filter Jenis -->
+        <div class="flex gap-1.5 overflow-x-auto hide-scrollbar">
+          <button onclick="setFilterTipe('ALL')" id="tab-ALL" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white whitespace-nowrap">Semua</button>
+          <button onclick="setFilterTipe('KELUAR')" id="tab-KELUAR" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">Dana Keluar / Kegiatan</button>
+          <button onclick="setFilterTipe('MASUK')" id="tab-MASUK" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">Dana Masuk</button>
+        </div>
+      </section>
+
+      <!-- DAFTAR TRANSAKSI -->
+      <section id="transaksiListContainer" class="space-y-2.5">
+        <div class="text-center py-10 text-slate-400 text-xs">Memuat data kas DPD PSI Kota Cilegon...</div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- POPUP / MODALS                             -->
+  <!-- ========================================== -->
+
+  <!-- 1. MODAL INPUT / EDIT DANA MASUK (Tanpa Struk PNG) -->
+  <div id="modalMasuk" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modalMasukTitle" class="font-bold text-base text-emerald-800">Input Dana Masuk</h3>
+        <button onclick="closeModal('modalMasuk')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="editMasukId" value="" />
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Nominal Dana Masuk (Rp) *</label>
+          <input type="text" inputmode="numeric" id="masukNominal" oninput="formatInputKoma(this)" placeholder="Contoh: 500,000" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-emerald-800 focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Sumber Dana / Keterangan *</label>
+          <input type="text" id="masukKeterangan" placeholder="Contoh: Iuran Pengurus Bulan Desember" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Foto Bukti TF / Catatan (Opsional)</label>
+          <input type="file" accept="image/*" id="masukFoto" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-slate-200 rounded-xl p-1" />
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 text-[11px] text-slate-600 flex items-center gap-2">
+          <i data-lucide="user-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span>Diinput oleh: <strong id="masukAdminPreview">DONNI DAMARI</strong></span>
+        </div>
+      </div>
+      <button id="btnSaveMasuk" onclick="saveDanaMasuk()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Simpan Dana Masuk</button>
+    </div>
+  </div>
+
+  <!-- 2. MODAL INPUT / EDIT DANA KELUAR (Otomatis Download Struk PNG) -->
+  <div id="modalKeluar" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modalKeluarTitle" class="font-bold text-base text-rose-700">Input Dana Keluar / Kegiatan</h3>
+        <button onclick="closeModal('modalKeluar')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="editKeluarId" value="" />
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Nominal Pengeluaran (Rp) *</label>
+          <input type="text" inputmode="numeric" id="keluarNominal" oninput="formatInputKoma(this)" placeholder="Contoh: 350,000" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-rose-700 focus:outline-none focus:border-rose-600" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Nama Kegiatan / Keperluan *</label>
+          <input type="text" id="keluarKeterangan" placeholder="Contoh: Konsumsi Rapat Koordinasi DPD" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-rose-600" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Upload Foto Nota Toko / Bukti (Opsional)</label>
+          <input type="file" accept="image/*" id="keluarFoto" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 border border-slate-200 rounded-xl p-1" />
+        </div>
+        <div class="bg-rose-50/70 p-2.5 rounded-xl border border-rose-200/80 text-[11px] text-rose-800 space-y-1">
+          <div class="flex items-center gap-1.5 font-semibold">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+            <span>Struk PNG Otomatis Terdownload</span>
+          </div>
+          <p class="text-[10px] text-rose-700">
+            Saat disimpan, struk pengeluaran atas nama <strong id="keluarAdminPreview">DONNI DAMARI</strong> akan otomatis terunduh sebagai bukti resmi.
+          </p>
+        </div>
+      </div>
+      <button id="btnSaveKeluar" onclick="saveDanaKeluar()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Simpan &amp; Download Struk PNG</button>
+    </div>
+  </div>
+
+  <!-- 3. POPUP RINCIAN DETAIL TRANSAKSI -->
+  <div id="modalDetail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between pb-3 border-b border-slate-100">
+        <div>
+          <span id="detailBadgeTipe" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full">Tipe</span>
+          <h3 id="detailNominal" class="font-extrabold text-xl text-slate-900 mt-1">Rp 0</h3>
+        </div>
+        <button onclick="closeModal('modalDetail')" class="bg-slate-100 p-1.5 rounded-full text-slate-500 hover:text-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 my-3.5 overflow-y-auto flex-1 pr-1">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 space-y-2 text-xs">
+          <div>
+            <p class="text-[10px] text-slate-400 uppercase font-semibold">Keterangan / Kegiatan</p>
+            <p id="detailKeterangan" class="font-bold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70">
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">Hari, Tanggal &amp; Jam</p>
+              <p id="detailWaktu" class="font-medium text-slate-700 mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">Penanggung Jawab</p>
+              <p id="detailAdminNama" class="font-bold text-red-700 mt-0.5">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Download Ulang Struk PNG (Khusus Dana Keluar) -->
+        <div id="detailStrukSection" class="hidden">
+          <button id="btnDownloadStrukUlang" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
+            <span>Download Struk Pengeluaran (.PNG)</span>
+          </button>
+        </div>
+
+        <!-- Foto Nota / Bukti (Jika Ada) -->
+        <div id="detailFotoSection" class="hidden space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-600">Lampiran Foto Nota / Bukti:</p>
+          <div class="bg-slate-100 rounded-xl p-2 border border-slate-200 flex justify-center">
+            <img id="detailFotoImg" src="" alt="Lampiran Bukti" class="max-h-64 rounded-lg object-contain" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Edit & Hapus (Khusus Bendahara Login) -->
+      <div id="detailAdminFooter" class="hidden pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="btnHapusTransaksi" class="py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 flex items-center gap-1">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+        </button>
+        <button id="btnEditTransaksi" class="py-2 px-4 rounded-xl text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 flex items-center gap-1">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MODAL KONFIRMASI HAPUS DATA SETELAH CETAK PDF -->
+  <div id="modalResetAfterPDF" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 bg-red-100 text-red-700 rounded-full flex items-center justify-center shrink-0">
+          <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Laporan PDF Berhasil Diunduh!</h3>
+          <p id="resetPdfDesc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Apakah Anda ingin menghapus data riwayat transaksi yang barusan dicetak ke PDF?
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeModal('modalResetAfterPDF')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+          Tidak, Simpan Data
+        </button>
+        <button id="btnConfirmResetKasPSI" onclick="executeResetDataKasPSI()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">
+          Ya, Hapus Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- FIREBASE & APPLICATION LOGIC               -->
+  <!-- ========================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getDatabase, ref, set, push, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8kpAMYAg1tC_8AuiQo3N2ecdrd4XbfuQ",
+      authDomain: "pt-mbu.firebaseapp.com",
+      databaseURL: "https://pt-mbu-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pt-mbu",
+      storageBucket: "pt-mbu.firebasestorage.app",
+      messagingSenderId: "338793529445",
+      appId: "1:338793529445:web:e352eaef94d282c5ba468c",
+      measurementId: "G-B2TE3E40VF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    const BENDAHARA_EMAIL = "abalabal070707@gmail.com";
+    const BENDAHARA_NAMA = "DONNI DAMARI";
+    const DB_PATH = "kas_dpd_psi_cilegon/transaksi";
+
+    let firebaseUser = null;
+    let currentAdminName = null;
+    let currentFilterTipe = "ALL";
+    let transaksiData = {};
+    let currentTotalSaldo = 0;
+    let lastPrintedIds = [];
+
+    onAuthStateChanged(auth, (user) => {
+      firebaseUser = user;
+      if (user) {
+        currentAdminName = BENDAHARA_NAMA;
+        showMainApp();
+      } else {
+        currentAdminName = null;
+      }
+    });
+
+    window.formatAngkaKoma = (angka) => {
+      const num = Number(String(angka || 0).replace(/[^0-9]/g, ""));
+      return num.toLocaleString("en-US");
+    };
+
+    window.formatRupiah = (angka) => {
+      return "Rp " + formatAngkaKoma(angka);
+    };
+
+    window.formatInputKoma = (el) => {
+      const raw = el.value.replace(/[^0-9]/g, "");
+      if (!raw) {
+        el.value = "";
+        return;
+      }
+      el.value = Number(raw).toLocaleString("en-US");
+    };
+
+    function parseAngkaInput(inputId) {
+      const val = document.getElementById(inputId).value || "";
+      return Number(val.replace(/[^0-9]/g, ""));
+    }
+
+    function getWaktuLengkapIndonesia() {
+      const now = new Date();
+      const hari = now.toLocaleDateString("id-ID", { weekday: "long" });
+      const tanggal = now.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+      const jam = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const bulanKey = now.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+      return {
+        full: `${hari}, ${tanggal} • ${jam} WIB`,
+        hariTanggal: `${hari}, ${tanggal}`,
+        jam: `${jam} WIB`,
+        bulanKey
+      };
+    }
+
+    function compressImageToBase64(file, maxWidth = 750, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = (err) => reject(err);
+        };
+        reader.onerror = (err) => reject(err);
+      });
+    }
+
+    // ==========================================
+    // GENERATOR LAPORAN PDF KAS DPD PSI CILEGON
+    // ==========================================
+    window.downloadLaporanKasPSIPDF = () => {
+      if (!firebaseUser) {
+        alert("Hanya Bendahara (DONNI DAMARI) yang dapat mencetak laporan PDF.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF("p", "mm", "a4");
+      const selectedBulan = document.getElementById("filterBulan").value;
+      const periodeLabel = selectedBulan === "ALL" ? "Semua Periode" : `Periode ${selectedBulan}`;
+
+      let totalMasukAll = 0;
+      let totalKeluarAll = 0;
+      Object.values(transaksiData).forEach((t) => {
+        const nom = Number(t.nominal || 0);
+        if (t.tipe === "MASUK") totalMasukAll += nom;
+        else if (t.tipe === "KELUAR") totalKeluarAll += nom;
+      });
+      const saldoAkhir = totalMasukAll - totalKeluarAll;
+
+      const list = Object.entries(transaksiData)
+        .map(([id, t]) => ({ id, ...t }))
+        .filter((t) => (selectedBulan === "ALL" ? true : t.bulanKey === selectedBulan))
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      lastPrintedIds = list.map((item) => item.id);
+
+      let periodeMasuk = 0;
+      let periodeKeluar = 0;
+      list.forEach((t) => {
+        if (t.tipe === "MASUK") periodeMasuk += Number(t.nominal || 0);
+        else periodeKeluar += Number(t.nominal || 0);
+      });
+
+      // Kop Laporan
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 34, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("LAPORAN TRANSPARANSI KAS DPD PSI KOTA CILEGON", 105, 14, { align: "center" });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text(`${periodeLabel}  |  Dicetak: ${getWaktuLengkapIndonesia().full}`, 105, 23, { align: "center" });
+
+      const thinBlackGrid = {
+        theme: "grid",
+        styles: {
+          fontSize: 8.5,
+          cellPadding: 2.5,
+          lineColor: [0, 0, 0],
+          lineWidth: 0.2,
+          textColor: [15, 23, 42]
+        }
+      };
+
+      // Ringkasan Keuangan
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.text("I. RINGKASAN SALDO KAS DPD PSI KOTA CILEGON", 14, 44);
+
+      const summaryRows = [
+        ["Total Saldo Kas Saat Ini (Keseluruhan)", formatRupiah(saldoAkhir)],
+        [`Total Dana Masuk (${periodeLabel})`, formatRupiah(periodeMasuk)],
+        [`Total Dana Keluar / Kegiatan (${periodeLabel})`, formatRupiah(periodeKeluar)]
+      ];
+
+      doc.autoTable({
+        startY: 47,
+        ...thinBlackGrid,
+        body: summaryRows,
+        columnStyles: {
+          0: { fontStyle: "bold", fillColor: [248, 250, 252] },
+          1: { halign: "right", fontStyle: "bold", cellWidth: 65 }
+        }
+      });
+
+      // Tabel II: Rincian Mutasi & Kegiatan
+      let nextY = doc.lastAutoTable.finalY + 10;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.text(`II. RINCIAN TRANSAKSI & KEGIATAN (${periodeLabel.toUpperCase()})`, 14, nextY);
+
+      const rows = list.map((t, idx) => {
+        const isKeluar = t.tipe === "KELUAR";
+        return [
+          idx + 1,
+          t.waktu || "-",
+          t.keterangan || "-",
+          isKeluar ? "Dana Keluar" : "Dana Masuk",
+          `${isKeluar ? "-" : "+"} ${formatRupiah(t.nominal)}`,
+          t.adminNama || BENDAHARA_NAMA
+        ];
+      });
+
+      doc.autoTable({
+        startY: nextY + 3,
+        ...thinBlackGrid,
+        head: [["No", "Hari, Tanggal & Jam", "Keterangan / Kegiatan", "Jenis", "Nominal", "Bendahara"]],
+        body: rows.length ? rows : [["-", "Belum ada transaksi pada periode ini", "-", "-", "-", "-"]],
+        headStyles: {
+          fillColor: [185, 28, 28],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          lineColor: [0, 0, 0],
+          lineWidth: 0.2,
+          halign: "center"
+        },
+        columnStyles: {
+          0: { halign: "center", cellWidth: 9 },
+          1: { cellWidth: 38 },
+          3: { halign: "center", cellWidth: 22 },
+          4: { halign: "right", cellWidth: 30 },
+          5: { halign: "center", cellWidth: 28 }
+        }
+      });
+
+      // Kolom Tanda Tangan
+      nextY = doc.lastAutoTable.finalY + 16;
+      if (nextY > 255) {
+        doc.addPage();
+        nextY = 25;
+      }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+
+      const namaBendahara = BENDAHARA_NAMA;
+      const lebarNama = doc.getTextWidth(namaBendahara) + 4;
+      doc.text("Bendahara DPD PSI Kota Cilegon,", 155, nextY, { align: "center" });
+      doc.setFont("helvetica", "bold");
+      doc.text(namaBendahara, 155, nextY + 24, { align: "center" });
+      doc.line(155 - lebarNama / 2, nextY + 25.2, 155 + lebarNama / 2, nextY + 25.2);
+
+      const safePeriode = periodeLabel.replace(/[^a-zA-Z0-9]/g, "_");
+      doc.save(`Laporan_Kas_DPD_PSI_Cilegon_${safePeriode}_${Date.now()}.pdf`);
+
+      if (lastPrintedIds.length > 0) {
+        document.getElementById("resetPdfDesc").innerHTML = `Apakah Anda ingin <strong>menghapus ${lastPrintedIds.length} catatan transaksi</strong> (${periodeLabel}) dari aplikasi setelah laporan PDF ini dicetak?`;
+        openModal("modalResetAfterPDF");
+        lucide.createIcons();
+      }
+    };
+
+    window.executeResetDataKasPSI = async () => {
+      if (!firebaseUser || lastPrintedIds.length === 0) return;
+      const btn = document.getElementById("btnConfirmResetKasPSI");
+      btn.disabled = true;
+      btn.innerText = "Menghapus...";
+
+      try {
+        const updates = {};
+        lastPrintedIds.forEach((id) => {
+          updates[`${DB_PATH}/${id}`] = null;
+        });
+        await update(ref(db), updates);
+        lastPrintedIds = [];
+        closeModal("modalResetAfterPDF");
+        alert("Data transaksi yang dicetak ke PDF berhasil dihapus dari aplikasi.");
+      } catch (err) {
+        alert("Gagal menghapus data: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Ya, Hapus Data";
+      }
+    };
+
+    // ==========================================
+    // GENERATOR STRUK PNG OTOMATIS (DANA KELUAR)
+    // ==========================================
+    window.generateAndDownloadStrukPNG = (data) => {
+      const canvas = document.createElement("canvas");
+      const width = 640;
+      const height = 820;
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(16, 16, width - 32, height - 32);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(16, 16, width - 32, 130);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 25px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KAS DPD PSI KOTA CILEGON", width / 2, 72);
+
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "600 16px sans-serif";
+      ctx.fillText("BUKTI PENGELUARAN DANA KAS", width / 2, 108);
+
+      ctx.fillStyle = "#ffe4e6";
+      ctx.beginPath();
+      ctx.roundRect(width / 2 - 120, 170, 240, 36, 18);
+      ctx.fill();
+      ctx.fillStyle = "#be123c";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText("TRANSAKSI DANA KELUAR", width / 2, 193);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 15px sans-serif";
+      ctx.fillText("NOMINAL PENGELUARAN", width / 2, 245);
+
+      ctx.fillStyle = "#be123c";
+      ctx.font = "bold 42px sans-serif";
+      ctx.fillText(formatRupiah(data.nominal), width / 2, 295);
+
+      ctx.save();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(45, 330);
+      ctx.lineTo(width - 45, 330);
+      ctx.stroke();
+      ctx.restore();
+
+      const drawRow = (label, value, yPos, isBold = false, valColor = "#0f172a") => {
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 16px sans-serif";
+        ctx.fillText(label, 50, yPos);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = valColor;
+        ctx.font = isBold ? "bold 17px sans-serif" : "600 16px sans-serif";
+        ctx.fillText(value, width - 50, yPos);
+      };
+
+      drawRow("Hari / Tanggal", data.hariTanggal || data.waktu, 375);
+      drawRow("Waktu Transaksi", data.jam || "-", 415);
+      drawRow("Dikeluarkan Oleh", data.adminNama || BENDAHARA_NAMA, 455, true, "#b91c1c");
+      if (typeof data.sisaSaldoSetelah === "number") {
+        drawRow("Sisa Saldo Kas", formatRupiah(data.sisaSaldoSetelah), 495, true, "#047857");
+      }
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(45, 530, width - 90, 120, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("KEPERLUAN / KEGIATAN:", 65, 560);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "600 17px sans-serif";
+      const words = String(data.keterangan || "-").split(" ");
+      let line = "";
+      let yText = 590;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > width - 130 && n > 0) {
+          ctx.fillText(line, 65, yText);
+          line = words[n] + " ";
+          yText += 24;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, 65, yText);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#475569";
+      ctx.font = "italic 14px sans-serif";
+      ctx.fillText("Struk digital ini sah dan tercatat otomatis di sistem Kas DPD PSI Kota Cilegon.", width / 2, 705);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(`Bendahara: ${data.adminNama || BENDAHARA_NAMA}`, width / 2, 745);
+
+      const link = document.createElement("a");
+      const safeName = String(data.keterangan || "Pengeluaran")
+        .replace(/[^a-zA-Z0-9]/g, "_")
+        .substring(0, 20);
+      link.download = `Struk_KasPSI_Cilegon_${safeName}_${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    // ==========================================
+    // WELCOME SCREEN & AUTH LOGIC
+    // ==========================================
+    window.enterAsPublik = () => {
+      showMainApp();
+    };
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("btnLoginPengurus");
+
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi ke Server...";
+
+      try {
+        await signInWithEmailAndPassword(auth, BENDAHARA_EMAIL, password);
+        currentAdminName = BENDAHARA_NAMA;
+        document.getElementById("loginPassword").value = "";
+        showMainApp();
+      } catch (err) {
+        alert("Login ditolak! Pastikan password benar dan akun Bendahara sudah dibuat di Firebase Authentication.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i><span>Masuk Mode Bendahara</span>`;
+        lucide.createIcons();
+      }
+    };
+
+    window.logoutToWelcome = async () => {
+      if (firebaseUser) {
+        await signOut(auth);
+      }
+      firebaseUser = null;
+      currentAdminName = null;
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("welcomeScreen").classList.remove("hidden");
+      document.getElementById("welcomeScreen").classList.add("flex");
+    };
+
+    function showMainApp() {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("welcomeScreen").classList.remove("flex");
+      document.getElementById("mainApp").classList.remove("hidden");
+
+      const headerBadge = document.getElementById("headerUserBadge");
+      const adminPanel = document.getElementById("adminActionPanel");
+      const logoutBtnText = document.getElementById("btnLogoutText");
+
+      if (firebaseUser && currentAdminName) {
+        headerBadge.innerHTML = `Bendahara: <strong class="text-amber-300">${currentAdminName}</strong>`;
+        adminPanel.classList.remove("hidden");
+        document.getElementById("activeAdminNameDisplay").innerText = currentAdminName;
+        logoutBtnText.innerText = "Logout";
+      } else {
+        headerBadge.innerText = "Mode: Publik (Lihat Data)";
+        adminPanel.classList.add("hidden");
+        logoutBtnText.innerText = "Menu Awal";
+      }
+
+      renderTransaksiList();
+      lucide.createIcons();
+    }
+
+    // FIREBASE REALTIME LISTENER
+    const kasRef = ref(db, DB_PATH);
+    onValue(kasRef, (snapshot) => {
+      transaksiData = snapshot.val() || {};
+      calculateAndUpdateUI();
+    });
+
+    function calculateAndUpdateUI() {
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+      const bulanSet = new Set();
+
+      Object.values(transaksiData).forEach((t) => {
+        const nom = Number(t.nominal || 0);
+        if (t.tipe === "MASUK") totalMasuk += nom;
+        else if (t.tipe === "KELUAR") totalKeluar += nom;
+        if (t.bulanKey) bulanSet.add(t.bulanKey);
+      });
+
+      currentTotalSaldo = totalMasuk - totalKeluar;
+
+      document.getElementById("displayTotalSaldo").innerText = formatRupiah(currentTotalSaldo);
+      document.getElementById("displayTotalKeluar").innerText = formatRupiah(totalKeluar);
+      document.getElementById("displayTotalMasuk").innerText = formatRupiah(totalMasuk);
+
+      const filterBulanEl = document.getElementById("filterBulan");
+      const prevBulan = filterBulanEl.value;
+      filterBulanEl.innerHTML =
+        `<option value="ALL">Semua Bulan</option>` +
+        Array.from(bulanSet)
+          .map((b) => `<option value="${b}">${b}</option>`)
+          .join("");
+      if (Array.from(bulanSet).includes(prevBulan)) {
+        filterBulanEl.value = prevBulan;
+      }
+
+      renderTransaksiList();
+    }
+
+    window.setFilterTipe = (tipe) => {
+      currentFilterTipe = tipe;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.className = "tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap";
+      });
+      document.getElementById(`tab-${tipe}`).className =
+        "tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white whitespace-nowrap";
+      renderTransaksiList();
+    };
+
+    window.renderTransaksiList = () => {
+      const container = document.getElementById("transaksiListContainer");
+      const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+      const selectedBulan = document.getElementById("filterBulan").value;
+
+      const list = Object.entries(transaksiData)
+        .map(([id, t]) => ({ id, ...t }))
+        .filter((t) => {
+          if (currentFilterTipe !== "ALL" && t.tipe !== currentFilterTipe) return false;
+          if (selectedBulan !== "ALL" && t.bulanKey !== selectedBulan) return false;
+          if (keyword) {
+            const matchKet = (t.keterangan || "").toLowerCase().includes(keyword);
+            const matchAdmin = (t.adminNama || "").toLowerCase().includes(keyword);
+            return matchKet || matchAdmin;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      document.getElementById("countTransaksi").innerText = list.length;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+            <p class="text-xs text-slate-500">Belum ada catatan transaksi yang sesuai.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((t) => {
+          const isKeluar = t.tipe === "KELUAR";
+          const iconBg = isKeluar ? "bg-rose-100 text-rose-600" : "bg-emerald-100 text-emerald-600";
+          const iconName = isKeluar ? "arrow-up-right" : "arrow-down-left";
+          const nomColor = isKeluar ? "text-rose-600" : "text-emerald-700";
+          const tanda = isKeluar ? "-" : "+";
+
+          return `
+            <div onclick="openDetailTransaksi('${t.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs active:scale-[0.99] transition cursor-pointer flex items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0 flex-1">
+                <div class="${iconBg} p-2.5 rounded-xl shrink-0 mt-0.5">
+                  <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-bold text-xs sm:text-sm text-slate-800 truncate">${t.keterangan}</p>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${t.waktu}</p>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-50 text-red-700">
+                      Oleh: ${t.adminNama || BENDAHARA_NAMA}
+                    </span>
+                    ${
+                      isKeluar
+                        ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Struk PNG</span>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs sm:text-sm font-extrabold ${nomColor}">${tanda} ${formatRupiah(t.nominal)}</p>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons();
+    };
+
+    // CRUD TRANSAKSI
+    window.openModalMasuk = (editId = "") => {
+      if (!firebaseUser) return;
+      document.getElementById("editMasukId").value = editId;
+      document.getElementById("masukAdminPreview").innerText = BENDAHARA_NAMA;
+      document.getElementById("masukFoto").value = "";
+
+      if (editId && transaksiData[editId]) {
+        const item = transaksiData[editId];
+        document.getElementById("modalMasukTitle").innerText = "Edit Dana Masuk";
+        document.getElementById("masukNominal").value = formatAngkaKoma(item.nominal);
+        document.getElementById("masukKeterangan").value = item.keterangan || "";
+      } else {
+        document.getElementById("modalMasukTitle").innerText = "Input Dana Masuk";
+        document.getElementById("masukNominal").value = "";
+        document.getElementById("masukKeterangan").value = "";
+      }
+      openModal("modalMasuk");
+    };
+
+    window.saveDanaMasuk = async () => {
+      if (!firebaseUser) return;
+      const editId = document.getElementById("editMasukId").value;
+      const nominal = parseAngkaInput("masukNominal");
+      const keterangan = document.getElementById("masukKeterangan").value.trim();
+      const fileInput = document.getElementById("masukFoto");
+      const hasFile = fileInput.files && fileInput.files[0];
+
+      if (!nominal || nominal <= 0) return alert("Masukkan nominal dana masuk!");
+      if (!keterangan) return alert("Isi sumber dana / keterangan!");
+
+      const btn = document.getElementById("btnSaveMasuk");
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+
+      try {
+        let fotoBase64 = null;
+        if (hasFile) fotoBase64 = await compressImageToBase64(fileInput.files[0]);
+
+        if (editId) {
+          const payload = { nominal, keterangan, adminNama: BENDAHARA_NAMA };
+          if (fotoBase64) payload.buktiFoto = fotoBase64;
+          await update(ref(db, `${DB_PATH}/${editId}`), payload);
+        } else {
+          const w = getWaktuLengkapIndonesia();
+          const newRef = push(kasRef);
+          await set(newRef, {
+            tipe: "MASUK",
+            nominal,
+            keterangan,
+            adminNama: BENDAHARA_NAMA,
+            waktu: w.full,
+            hariTanggal: w.hariTanggal,
+            jam: w.jam,
+            bulanKey: w.bulanKey,
+            timestamp: Date.now(),
+            buktiFoto: fotoBase64 || ""
+          });
+        }
+        closeModal("modalMasuk");
+      } catch (err) {
+        alert("Gagal menyimpan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan Dana Masuk";
+      }
+    };
+
+    window.openModalKeluar = (editId = "") => {
+      if (!firebaseUser) return;
+      document.getElementById("editKeluarId").value = editId;
+      document.getElementById("keluarAdminPreview").innerText = BENDAHARA_NAMA;
+      document.getElementById("keluarFoto").value = "";
+
+      if (editId && transaksiData[editId]) {
+        const item = transaksiData[editId];
+        document.getElementById("modalKeluarTitle").innerText = "Edit Dana Keluar";
+        document.getElementById("keluarNominal").value = formatAngkaKoma(item.nominal);
+        document.getElementById("keluarKeterangan").value = item.keterangan || "";
+        document.getElementById("btnSaveKeluar").innerText = "Simpan Perubahan & Download Struk";
+      } else {
+        document.getElementById("modalKeluarTitle").innerText = "Input Dana Keluar / Kegiatan";
+        document.getElementById("keluarNominal").value = "";
+        document.getElementById("keluarKeterangan").value = "";
+        document.getElementById("btnSaveKeluar").innerText = "Simpan & Download Struk PNG";
+      }
+      openModal("modalKeluar");
+    };
+
+    window.saveDanaKeluar = async () => {
+      if (!firebaseUser) return;
+      const editId = document.getElementById("editKeluarId").value;
+      const nominal = parseAngkaInput("keluarNominal");
+      const keterangan = document.getElementById("keluarKeterangan").value.trim();
+      const fileInput = document.getElementById("keluarFoto");
+      const hasFile = fileInput.files && fileInput.files[0];
+
+      if (!nominal || nominal <= 0) return alert("Masukkan nominal pengeluaran!");
+      if (!keterangan) return alert("Isi nama kegiatan / keperluan pengeluaran!");
+
+      const btn = document.getElementById("btnSaveKeluar");
+      btn.disabled = true;
+      btn.innerText = "Memproses & Membuat Struk...";
+
+      try {
+        let fotoBase64 = null;
+        if (hasFile) fotoBase64 = await compressImageToBase64(fileInput.files[0]);
+
+        if (editId) {
+          const oldItem = transaksiData[editId];
+          const selisih = nominal - Number(oldItem.nominal || 0);
+          const sisaSaldoBaru = currentTotalSaldo - selisih;
+
+          const payload = {
+            nominal,
+            keterangan,
+            adminNama: BENDAHARA_NAMA,
+            sisaSaldoSetelah: sisaSaldoBaru
+          };
+          if (fotoBase64) payload.buktiFoto = fotoBase64;
+
+          await update(ref(db, `${DB_PATH}/${editId}`), payload);
+          closeModal("modalKeluar");
+
+          generateAndDownloadStrukPNG({ ...oldItem, ...payload });
+        } else {
+          const w = getWaktuLengkapIndonesia();
+          const sisaSaldoSetelah = currentTotalSaldo - nominal;
+          const dataBaru = {
+            tipe: "KELUAR",
+            nominal,
+            keterangan,
+            adminNama: BENDAHARA_NAMA,
+            waktu: w.full,
+            hariTanggal: w.hariTanggal,
+            jam: w.jam,
+            bulanKey: w.bulanKey,
+            timestamp: Date.now(),
+            sisaSaldoSetelah,
+            buktiFoto: fotoBase64 || ""
+          };
+
+          const newRef = push(kasRef);
+          await set(newRef, dataBaru);
+          closeModal("modalKeluar");
+
+          generateAndDownloadStrukPNG(dataBaru);
+        }
+      } catch (err) {
+        alert("Gagal menyimpan pengeluaran: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan & Download Struk PNG";
+      }
+    };
+
+    // POPUP DETAIL TRANSAKSI
+    window.openDetailTransaksi = (id) => {
+      const t = transaksiData[id];
+      if (!t) return;
+
+      const isKeluar = t.tipe === "KELUAR";
+      const badge = document.getElementById("detailBadgeTipe");
+      badge.innerText = isKeluar ? "DANA KELUAR / KEGIATAN" : "DANA MASUK";
+      badge.className = isKeluar
+        ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700"
+        : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+
+      const nomEl = document.getElementById("detailNominal");
+      nomEl.innerText = `${isKeluar ? "-" : "+"} ${formatRupiah(t.nominal)}`;
+      nomEl.className = `font-extrabold text-xl mt-1 ${isKeluar ? "text-rose-600" : "text-emerald-700"}`;
+
+      document.getElementById("detailKeterangan").innerText = t.keterangan || "-";
+      document.getElementById("detailWaktu").innerText = t.waktu || "-";
+      document.getElementById("detailAdminNama").innerText = t.adminNama || BENDAHARA_NAMA;
+
+      const strukSec = document.getElementById("detailStrukSection");
+      if (isKeluar) {
+        strukSec.classList.remove("hidden");
+        document.getElementById("btnDownloadStrukUlang").onclick = () => {
+          generateAndDownloadStrukPNG(t);
+        };
+      } else {
+        strukSec.classList.add("hidden");
+      }
+
+      const fotoSec = document.getElementById("detailFotoSection");
+      if (t.buktiFoto) {
+        fotoSec.classList.remove("hidden");
+        document.getElementById("detailFotoImg").src = t.buktiFoto;
+      } else {
+        fotoSec.classList.add("hidden");
+        document.getElementById("detailFotoImg").src = "";
+      }
+
+      const adminFooter = document.getElementById("detailAdminFooter");
+      if (firebaseUser) {
+        adminFooter.classList.remove("hidden");
+        document.getElementById("btnEditTransaksi").onclick = () => {
+          closeModal("modalDetail");
+          if (isKeluar) openModalKeluar(id);
+          else openModalMasuk(id);
+        };
+        document.getElementById("btnHapusTransaksi").onclick = async () => {
+          if (confirm(`Hapus catatan transaksi "${t.keterangan}" senilai ${formatRupiah(t.nominal)}?`)) {
+            await remove(ref(db, `${DB_PATH}/${id}`));
+            closeModal("modalDetail");
+          }
+        };
+      } else {
+        adminFooter.classList.add("hidden");
+      }
+
+      openModal("modalDetail");
+      lucide.createIcons();
+    };
+
+    window.openModal = (id) => {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    };
+
+    window.closeModal = (id) => {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    };
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
