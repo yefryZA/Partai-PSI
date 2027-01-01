@@ -171,7 +171,7 @@
     </div>
   </div>
 
-  <!-- ================= HEADER ================= -->
+<!-- ================= HEADER ================= -->
   <header class="shrink-0 flex items-center justify-between px-8 py-3.5 bg-zinc-950/90 border-b-2 border-red-600 shadow-lg z-10">
     <div class="flex items-center gap-5">
       <img
@@ -190,18 +190,12 @@
     </div>
 
     <div class="text-right flex items-center gap-4">
-      <!-- 2 Tombol Manual: Mars & Adzan -->
+      <!-- 1 Tombol Manual: Auto Adzan & Mars -->
       <div class="flex items-center gap-2">
-        <button id="marsToggleBtn" type="button"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-red-700 border border-zinc-600 transition cursor-pointer">
-          <span id="marsDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span>
-          <span id="marsStatus" class="text-[10px] font-bold tracking-wider text-zinc-200 uppercase">Off Mars</span>
-        </button>
-
-        <button id="adzanToggleBtn" type="button"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-emerald-700 border border-zinc-600 transition cursor-pointer">
-          <span id="adzanDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span>
-          <span id="adzanStatus" class="text-[10px] font-bold tracking-wider text-zinc-200 uppercase">Off Adzan</span>
+        <button id="systemToggleBtn" type="button"
+          class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-800 hover:bg-emerald-700 border border-zinc-600 transition cursor-pointer">
+          <span id="systemDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span>
+          <span id="systemStatus" class="text-[10px] font-bold tracking-wider text-zinc-200 uppercase">Off Auto</span>
         </button>
       </div>
 
@@ -313,53 +307,37 @@
     const SLIDE_DURATION_MS = 7000;
     const SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
-    // ================= PENGATURAN 2 TOMBOL: MARS & ADZAN =================
+    // ================= PENGATURAN 1 TOMBOL: AUTO ADZAN -> MARS =================
     const marsOverlay = document.getElementById('marsOverlay');
     const marsVideo = document.getElementById('marsVideo');
     const marsErrorMsg = document.getElementById('marsErrorMsg');
     const closeMarsBtn = document.getElementById('closeMarsBtn');
-    const marsToggleBtn = document.getElementById('marsToggleBtn');
-    const marsStatus = document.getElementById('marsStatus');
-    const marsDot = document.getElementById('marsDot');
 
     const adzanOverlay = document.getElementById('adzanOverlay');
     const adzanAudio = document.getElementById('adzanAudio');
     const adzanTitle = document.getElementById('adzanTitle');
     const adzanClock = document.getElementById('adzanClock');
     const closeAdzanBtn = document.getElementById('closeAdzanBtn');
-    const adzanToggleBtn = document.getElementById('adzanToggleBtn');
-    const adzanStatus = document.getElementById('adzanStatus');
-    const adzanDot = document.getElementById('adzanDot');
 
-    let marsActive = false;
-    let lastMarsTriggered = '';
-    let adzanActive = false;
+    const systemToggleBtn = document.getElementById('systemToggleBtn');
+    const systemStatus = document.getElementById('systemStatus');
+    const systemDot = document.getElementById('systemDot');
+
+    let systemActive = false;
     let prayerTimes = {};
     let lastAdzanTriggered = '';
 
-    function updateMarsBtnUI() {
-      if (marsActive) {
-        marsStatus.textContent = 'On Mars';
-        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 live-dot';
+    function updateSystemBtnUI() {
+      if (systemActive) {
+        systemStatus.textContent = 'On Auto';
+        systemDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
       } else {
-        marsStatus.textContent = 'Off Mars';
-        marsDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400';
-      }
-    }
-
-    function updateAdzanBtnUI() {
-      if (adzanActive) {
-        adzanStatus.textContent = 'On Adzan';
-        adzanDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
-      } else {
-        adzanStatus.textContent = 'Off Adzan';
-        adzanDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400';
+        systemStatus.textContent = 'Off Auto';
+        systemDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400';
       }
     }
 
     function showMarsOverlay() {
-      if (adzanActive) hideAdzanOverlay();
-
       marsErrorMsg.classList.add('hidden');
       marsOverlay.classList.remove('hidden');
       marsOverlay.classList.add('flex');
@@ -392,14 +370,15 @@
     }
 
     function showAdzanOverlay(namaSholat = '', jamSholat = '') {
-      if (marsActive) hideMarsOverlay();
+      // Pastikan Mars tertutup jika kebetulan sedang terbuka
+      hideMarsOverlay();
 
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
       const menit = String(now.getMinutes()).padStart(2, '0');
 
       adzanTitle.textContent = namaSholat ? `ADZAN ${namaSholat.toUpperCase()}` : 'WAKTUNYA ADZAN';
-      adzanClock.textContent = jamSholat ? `${jamSholat} WIB` : `${jam}:${menit} WIB`;
+      adzanClock.textContent = jamSholat ? `${jamSholat} WIB` : `${jam} : ${menit} WIB`;
 
       adzanOverlay.classList.remove('hidden');
       adzanOverlay.classList.add('flex');
@@ -417,7 +396,8 @@
       }
     }
 
-    function hideAdzanOverlay() {
+    // Parameter triggerMars = true -> langsung putar Mars PSI setelah Adzan ditutup/selesai
+    function hideAdzanOverlay(triggerMars = false) {
       try {
         adzanAudio.pause();
         adzanAudio.currentTime = 0;
@@ -425,41 +405,33 @@
       adzanOverlay.classList.add('hidden');
       adzanOverlay.classList.remove('flex');
       adzanOverlay.style.display = 'none';
+
+      if (triggerMars && systemActive) {
+        showMarsOverlay();
+      }
     }
 
-    // Event Listener Tombol Mars (Tetap ON setelah video selesai / ditutup & auto-play tiap jam)
-    marsToggleBtn.addEventListener('click', () => {
-      if (!marsActive) {
-        marsActive = true;
-        const now = new Date();
-        lastMarsTriggered = `${now.toDateString()}-${String(now.getHours()).padStart(2, '0')}`;
-        updateMarsBtnUI();
-        showMarsOverlay();
+    // Event Listener 1 Tombol: Aktifkan auto-schedule sekaligus test alur Adzan -> Mars
+    systemToggleBtn.addEventListener('click', () => {
+      if (!systemActive) {
+        systemActive = true;
+        updateSystemBtnUI();
+        showAdzanOverlay(); // Test langsung dimulai dari Adzan
       } else {
-        marsActive = false;
-        lastMarsTriggered = '';
-        updateMarsBtnUI();
+        systemActive = false;
+        updateSystemBtnUI();
+        hideAdzanOverlay(false); // Matikan paksa tanpa lanjut Mars
         hideMarsOverlay();
       }
     });
+
+    // Selesai Adzan (alami maupun klik tombol Tutup Adzan) -> langsung putar Mars tanpa jeda
+    adzanAudio.addEventListener('ended', () => hideAdzanOverlay(true));
+    closeAdzanBtn.addEventListener('click', () => hideAdzanOverlay(true));
+
     closeMarsBtn.addEventListener('click', hideMarsOverlay);
     marsVideo.addEventListener('ended', hideMarsOverlay);
     marsVideo.addEventListener('error', () => marsErrorMsg.classList.remove('hidden'));
-
-    // Event Listener Tombol Adzan (Tetap ON & otomatis bunyi di jadwal sholat berikutnya)
-    adzanToggleBtn.addEventListener('click', () => {
-      if (!adzanActive) {
-        adzanActive = true;
-        updateAdzanBtnUI();
-        showAdzanOverlay();
-      } else {
-        adzanActive = false;
-        updateAdzanBtnUI();
-        hideAdzanOverlay();
-      }
-    });
-    closeAdzanBtn.addEventListener('click', hideAdzanOverlay);
-    adzanAudio.addEventListener('ended', hideAdzanOverlay);
 
     // ================= JADWAL SHOLAT KOTA CILEGON (API ALADHAN - KEMENAG RI) =================
     async function fetchPrayerTimes() {
@@ -502,7 +474,7 @@
       welcomeOverlay.style.display = 'none';
     });
 
-    // ================= JAM, TANGGAL & PEMICU ADZAN / MARS OTOMATIS =================
+    // ================= JAM, TANGGAL & PEMICU ADZAN -> MARS OTOMATIS =================
     function updateClock() {
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
@@ -515,8 +487,8 @@
       const tanggal = now.toLocaleDateString('id-ID', options);
       document.getElementById('date').textContent = `${tanggal} • WIB`;
 
-      // Cek waktu sholat otomatis jika tombol Adzan dalam kondisi ON
-      if (adzanActive) {
+      // Cek waktu sholat otomatis jika tombol Auto dalam kondisi ON
+      if (systemActive) {
         for (const [nama, waktu] of Object.entries(prayerTimes)) {
           const triggerKey = `${now.toDateString()}-${nama}`;
           if (hhmm === waktu && lastAdzanTriggered !== triggerKey) {
@@ -524,15 +496,6 @@
             showAdzanOverlay(nama, waktu);
             break;
           }
-        }
-      }
-
-    // Cek Mars PSI otomatis (menit :00 dan :59) jika tombol ON
-      if (marsActive && Number(menit) % 59 === 0 && detik === '00') {
-        const marsKey = `${now.toDateString()}-${jam}-${menit}`;
-        if (lastMarsTriggered !== marsKey) {
-          lastMarsTriggered = marsKey;
-          showMarsOverlay();
         }
       }
     }
