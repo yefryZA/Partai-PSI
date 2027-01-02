@@ -6,7 +6,7 @@
   <title>Display TV - PSI Partai Super Tbk.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
+<style>
     * {
       margin: 0;
       padding: 0;
@@ -90,6 +90,85 @@
       html {
         font-size: 13px;
       }
+    }
+
+/* ================= EFEK HYBRID PENGURUS: MENTAL-MENTUL HIDUP ================= */
+    .pengurus-card {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.6s ease,
+                  opacity 0.6s ease,
+                  border-color 0.6s ease;
+      will-change: transform, opacity;
+    }
+
+    /* Saat ada kartu zoom-in, antrian di belakang lebih kecil & redup */
+    .pengurus-overlay.spotlight-mode .pengurus-card {
+      opacity: 0.28;
+      transform: scale(0.84);
+    }
+
+    .pengurus-card.is-spotlight {
+      opacity: 1 !important;
+      transform: scale(1.06) translateY(-4px) !important;
+      border-color: rgba(239, 68, 68, 0.95) !important;
+      box-shadow: 0 0 30px rgba(220, 38, 38, 0.65);
+      z-index: 10;
+    }
+
+    /* Animasi Mental-Mentul (terus bergerak lembut selama kartu tampil besar) */
+    @keyframes mentalMentul {
+      0%   { transform: scale(1) translateY(0px); }
+      20%  { transform: scale(1.045) translateY(-10px); }
+      40%  { transform: scale(0.985) translateY(3px); }
+      60%  { transform: scale(1.03) translateY(-6px); }
+      80%  { transform: scale(0.992) translateY(2px); }
+      100% { transform: scale(1) translateY(0px); }
+    }
+
+    #spotlightModal {
+      transition: opacity 0.45s ease;
+    }
+
+    #spotlightModal .modal-content-box {
+      transition: transform 0.55s cubic-bezier(0.34, 1.65, 0.55, 1.05),
+                  opacity 0.45s ease,
+                  box-shadow 0.55s ease;
+      will-change: transform, opacity;
+    }
+
+    #spotlightModal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #spotlightModal.show .modal-content-box {
+      opacity: 1;
+      box-shadow: 0 20px 60px rgba(220, 38, 38, 0.6),
+                  0 0 40px rgba(220, 38, 38, 0.35),
+                  inset 0 0 25px rgba(220, 38, 38, 0.2);
+      /* Langsung jalan mental-mentul terus selama tampil */
+      animation: mentalMentul 2.2s ease-in-out infinite;
+    }
+
+    #spotlightModal.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #spotlightModal.hide .modal-content-box {
+      transform: scale(0.65);
+      opacity: 0;
+      animation: none;
+    }
+
+    /* Efek Ring Glow Membal saat kartu muncul */
+    @keyframes bouncePulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+      70% { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .bounce-pulse {
+      animation: bouncePulse 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
     }
   </style>
 </head>
@@ -199,6 +278,11 @@
         </button>
       </div>
 
+      <button id="pengurusBtn" type="button"
+  class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-500 border border-red-400/50 shadow-[0_0_15px_rgba(220,38,38,0.45)] transition cursor-pointer">
+  <span class="text-[10px] font-black tracking-wider text-white uppercase">Struktur Pengurus</span>
+</button>
+
       <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500/40">
         <span class="w-2.5 h-2.5 rounded-full bg-red-500 live-dot"></span>
         <span id="sync-status" class="text-xs font-bold tracking-widest text-red-400 uppercase">Sync Drive</span>
@@ -213,6 +297,68 @@
         </div>
       </div>
     </div>
+
+    <!-- ================= OVERLAY FULLSCREEN STRUKTUR PENGURUS (HYBRID) ================= -->
+<div id="pengurusOverlay" class="pengurus-overlay fixed inset-0 z-50 hidden flex-col bg-gradient-to-br from-zinc-950 via-red-950/85 to-black p-6 lg:p-8 overflow-hidden">
+  <!-- Audio Backsound Mars PSI -->
+  <audio id="marsBgAudio" preload="auto" loop src="https://yefryza.github.io/Partai-PSI/mars_psi.mp3"></audio>
+
+  <!-- Header Overlay -->
+  <div class="shrink-0 flex items-center justify-between pb-4 mb-4 border-b border-red-500/30">
+    <div class="flex items-center gap-4">
+      <img src="https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png"
+           alt="Logo PSI" class="h-12 w-auto bg-white p-1 rounded-md shadow-lg">
+      <div>
+        <h2 class="text-2xl lg:text-3xl font-black text-white uppercase tracking-wide leading-none">
+          Struktur <span class="text-red-500">Kepengurusan</span>
+        </h2>
+        <p class="text-xs font-bold tracking-[0.22em] text-zinc-300 uppercase mt-1">
+          DPD Partai Solidaritas Indonesia • Kota Cilegon
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button id="toggleAutoSpotlightBtn" type="button"
+        class="px-4 py-2 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-emerald-400 uppercase tracking-widest transition cursor-pointer">
+        Auto Zoom: ON
+      </button>
+      <button id="closePengurusBtn" type="button"
+        class="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-widest border border-white/25 transition cursor-pointer">
+        Tutup ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Grid Pengurus (Nanti diisi otomatis oleh JavaScript) -->
+ <div id="pengurusGrid" class="flex-1 min-h-0 grid grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2.5 overflow-hidden px-1 pb-2 content-center">
+</div>
+
+<!-- Kartu Spotlight Zoom-In (Efek Mental-Mental / Elastic Bounce) -->
+<div id="spotlightModal" class="hide fixed inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-md p-6 pointer-events-none">
+    <div id="modalBox" class="modal-content-box relative max-w-3xl w-full bg-gradient-to-br from-zinc-900 via-zinc-950 to-red-950/90 border-2 border-red-500/80 rounded-3xl p-8 flex flex-col md:flex-row items-center gap-8 shadow-2xl">
+      <button id="closeSpotlightBtn" type="button"
+        class="absolute top-4 right-4 px-3 py-1 rounded-full bg-zinc-800 hover:bg-red-600 text-white text-xs font-bold transition cursor-pointer z-10">
+        ✕
+      </button>
+
+      <div class="w-48 h-48 lg:w-60 lg:h-60 shrink-0 rounded-2xl overflow-hidden border-4 border-red-500/70 shadow-2xl bg-zinc-800">
+        <img id="spotFoto" src="" alt="Foto Pengurus" class="w-full h-full object-cover object-top">
+      </div>
+
+      <div class="text-center md:text-left flex-1">
+        <div id="spotJabatan" class="inline-block px-4 py-1 rounded-full bg-red-600 text-white text-xs font-black uppercase tracking-widest mb-3">
+          Jabatan
+        </div>
+        <h3 id="spotNama" class="text-3xl lg:text-4xl font-black text-white uppercase leading-tight">
+          Nama Pengurus
+        </h3>
+        <p id="spotQuote" class="text-sm lg:text-base text-zinc-300 mt-4 leading-relaxed italic">
+          "Quote / Visi singkat"
+        </p>
+      </div>
+    </div>
+  </div>
   </header>
 
   <!-- ================= KONTEN UTAMA ================= -->
@@ -372,6 +518,7 @@
     function showAdzanOverlay(namaSholat = '', jamSholat = '') {
       // Pastikan Mars tertutup jika kebetulan sedang terbuka
       hideMarsOverlay();
+      if (typeof closePengurusOverlay === 'function') closePengurusOverlay();
 
       const now = new Date();
       const jam = String(now.getHours()).padStart(2, '0');
@@ -624,6 +771,292 @@
 
     syncDrivePhotos();
     setInterval(syncDrivePhotos, SYNC_INTERVAL_MS);
+
+    // ================= DATA KEPENGURUSAN DPD PSI KOTA CILEGON =================
+const DATA_PENGURUS = [
+  {
+    nama: 'DIET HENDRIYATNA',
+    jabatan: 'Ketua DPD',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/ketua.jpeg',
+    quote: 'Hadir dan bekerja nyata untuk masyarakat Kota Cilegon.'
+  },
+  {
+    nama: 'KHAIDIR ALI',
+    jabatan: 'Wakil Ketua 1',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/wk1.jpeg',
+    quote: 'Bersama memperkuat solidaritas dan gerakan kerakyatan.'
+  },
+  {
+    nama: 'BERLIN MEYLINDA',
+    jabatan: 'Wakil Ketua 2',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/wk2.jpeg',
+    quote: 'Menghadirkan politik yang inklusif, santun, dan solutif.'
+  },
+  {
+    nama: 'ICHSAN RAMADHAN',
+    jabatan: 'Sekretaris',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/sekretaris.jpeg',
+    quote: 'Transparan, terbuka, dan tertib membangun organisasi.'
+  },
+  {
+    nama: 'YEFRY DESFIRMANZA',
+    jabatan: 'Wakil Sekretaris',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/wk.sek.jpeg',
+    quote: 'Sinergi administrasi dan inovasi digital untuk pelayanan terbaik.'
+  },
+  {
+    nama: 'DONNI DAMARI',
+    jabatan: 'Bendahara',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/bendahara.jpeg',
+    quote: 'Akuntabel dan amanah dalam setiap gerakan solidaritas.'
+  },
+  {
+    nama: 'JUMIRAH',
+    jabatan: 'Wakil Bendahara',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png',
+    quote: 'Pengelolaan organisasi yang jujur dan bertanggung jawab.'
+  },
+  {
+    nama: 'HENDAR WAH BAGIONO',
+    jabatan: 'Ketua OKK',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/okk.jpeg',
+    quote: 'Memperkuat struktur dan kaderisasi hingga tingkat kelurahan.'
+  },
+  {
+    nama: 'ERY KRISTANTO',
+    jabatan: 'Ketua Bapilu',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png',
+    quote: 'Strategi cerdas dan terukur untuk kemenangan bersama.'
+  },
+  {
+    nama: 'FAJAR ABDILLAH',
+    jabatan: 'Ketua Badan Saksi',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png',
+    quote: 'Mengawal setiap suara rakyat dengan jujur dan militan.'
+  },
+  {
+    nama: 'KOSONG',
+    jabatan: 'Biro Pemberdayaan Perempuan',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png',
+    quote: 'Terbuka untuk putra-putri terbaik Kota Cilegon.'
+  },
+  {
+    nama: 'HERNI',
+    jabatan: 'Biro Kesehatan',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png',
+    quote: 'Mendorong akses kesehatan yang layak dan merata untuk warga.'
+  },
+  {
+    nama: 'KOSONG',
+    jabatan: 'Biro UMKM',
+    foto: 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png',
+    quote: 'Terbuka untuk penggerak ekonomi kreatif dan UMKM Cilegon.'
+  }
+];
+
+const pengurusBtn = document.getElementById('pengurusBtn');
+const pengurusOverlay = document.getElementById('pengurusOverlay');
+const closePengurusBtn = document.getElementById('closePengurusBtn');
+const toggleAutoSpotlightBtn = document.getElementById('toggleAutoSpotlightBtn');
+const pengurusGrid = document.getElementById('pengurusGrid');
+const marsBgAudio = document.getElementById('marsBgAudio');
+
+const spotlightModal = document.getElementById('spotlightModal');
+const closeSpotlightBtn = document.getElementById('closeSpotlightBtn');
+const spotFoto = document.getElementById('spotFoto');
+const spotJabatan = document.getElementById('spotJabatan');
+const spotNama = document.getElementById('spotNama');
+const spotQuote = document.getElementById('spotQuote');
+
+let autoSpotlight = true;
+let spotlightTimer = null;
+let spotlightHideTimer = null;
+let currentPengurusIdx = 0;
+
+function renderPengurusGrid() {
+  pengurusGrid.innerHTML = '';
+  DATA_PENGURUS.forEach((p, idx) => {
+    const card = document.createElement('div');
+    card.className = 'pengurus-card cursor-pointer bg-zinc-900/90 border border-zinc-700/80 rounded-xl p-2 flex flex-col items-center text-center shadow-lg';
+    card.innerHTML = `
+      <div class="w-12 h-12 lg:w-14 lg:h-14 rounded-lg overflow-hidden border border-red-500/60 bg-zinc-800 mb-1.5 shadow-sm">
+        <img src="${p.foto}" alt="${p.nama}" class="w-full h-full object-cover object-top"
+             onerror="this.src='https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png'">
+      </div>
+      <div class="px-1.5 py-0.5 rounded-full bg-red-600/20 border border-red-500/40 text-red-400 text-[8px] font-black uppercase tracking-wider mb-1 leading-tight">
+        ${p.jabatan}
+      </div>
+      <div class="text-[10px] lg:text-[11px] font-extrabold text-white uppercase leading-tight">
+        ${p.nama}
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      currentPengurusIdx = idx;
+      showSpotlightCard(idx, false);
+    });
+    pengurusGrid.appendChild(card);
+  });
+}
+
+function showSpotlightCard(idx, autoClose = true) {
+  const p = DATA_PENGURUS[idx];
+  if (!p) return;
+
+  // Tandai kartu di grid belakang
+  const cards = pengurusGrid.querySelectorAll('.pengurus-card');
+  cards.forEach((c, i) => c.classList.toggle('is-spotlight', i === idx));
+  pengurusOverlay.classList.add('spotlight-mode');
+
+  // Isi data & tampilkan zoom-in
+  spotFoto.src = p.foto;
+  spotFoto.onerror = () => {
+    spotFoto.src = 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png';
+  };
+  spotJabatan.textContent = p.jabatan;
+  spotNama.textContent = p.nama;
+  spotQuote.textContent = p.quote ? `"${p.quote}"` : '';
+
+  spotlightModal.classList.remove('hide');
+  spotlightModal.classList.add('show');
+
+  clearTimeout(spotlightHideTimer);
+  if (autoClose) {
+    spotlightHideTimer = setTimeout(() => {
+      hideSpotlightCard();
+    }, 6000); // Lama tampil zoom-in: 6 detik
+  }
+}
+
+function hideSpotlightCard() {
+  spotlightModal.classList.remove('show');
+  spotlightModal.classList.add('hide');
+  pengurusOverlay.classList.remove('spotlight-mode');
+  const cards = pengurusGrid.querySelectorAll('.pengurus-card');
+  cards.forEach((c) => c.classList.remove('is-spotlight'));
+}
+
+function startSpotlightLoop() {
+  stopSpotlightLoop();
+  if (!autoSpotlight || !DATA_PENGURUS.length) return;
+
+  let index = 0;
+
+  function runNext() {
+    if (!autoSpotlight) return;
+
+    // Setelah ke-13 pengurus selesai ditampilkan -> otomatis tutup & kembali ke dashboard awal
+    if (index >= DATA_PENGURUS.length) {
+      closePengurusOverlay();
+      return;
+    }
+
+    currentPengurusIdx = index;
+    showSpotlightCard(index, true); // Tampil zoom-in 6 detik
+    index += 1;
+
+    // Jeda total 9 detik (6 detik zoom-in + 3 detik lihat grid sebelum pengurus berikutnya)
+    spotlightTimer = setTimeout(runNext, 9000);
+  }
+
+  // Jeda awal 2 detik agar semua grid terlihat dulu sebelum zoom-in #1
+  spotlightTimer = setTimeout(runNext, 2000);
+}
+
+function stopSpotlightLoop() {
+  clearTimeout(spotlightTimer);
+  clearTimeout(spotlightHideTimer);
+}
+
+function openPengurusOverlay() {
+  renderPengurusGrid();
+  pengurusOverlay.classList.remove('hidden');
+  pengurusOverlay.classList.add('flex');
+  pengurusOverlay.style.display = 'flex';
+  currentPengurusIdx = 0;
+
+  // Putar Mars PSI MP3 di background
+  try {
+    marsBgAudio.muted = false;
+    marsBgAudio.volume = 0.7;
+    marsBgAudio.currentTime = 0;
+    marsBgAudio.play().catch((err) => console.warn('Audio Mars MP3 gagal:', err));
+  } catch (e) {}
+
+  startSpotlightLoop();
+}
+
+function closePengurusOverlay() {
+  stopSpotlightLoop();
+  hideSpotlightCard();
+  try {
+    marsBgAudio.pause();
+    marsBgAudio.currentTime = 0;
+  } catch (e) {}
+  pengurusOverlay.classList.add('hidden');
+  pengurusOverlay.classList.remove('flex');
+  pengurusOverlay.style.display = 'none';
+}
+
+pengurusBtn.addEventListener('click', openPengurusOverlay);
+closePengurusBtn.addEventListener('click', closePengurusOverlay);
+closeSpotlightBtn.addEventListener('click', hideSpotlightCard);
+
+toggleAutoSpotlightBtn.addEventListener('click', () => {
+  autoSpotlight = !autoSpotlight;
+  if (autoSpotlight) {
+    toggleAutoSpotlightBtn.textContent = 'Auto Zoom: ON';
+    toggleAutoSpotlightBtn.className = 'px-4 py-2 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-emerald-400 uppercase tracking-widest transition cursor-pointer';
+    startSpotlightLoop();
+  } else {
+    toggleAutoSpotlightBtn.textContent = 'Auto Zoom: OFF';
+    toggleAutoSpotlightBtn.className = 'px-4 py-2 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-zinc-400 uppercase tracking-widest transition cursor-pointer';
+    stopSpotlightLoop();
+    hideSpotlightCard();
+  }
+});
+
+// Tekan tombol Esc di keyboard untuk menutup popup
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !pengurusOverlay.classList.contains('hidden')) {
+    closePengurusOverlay();
+  }
+});
+
+const modalBox = document.getElementById('modalBox');
+
+function showSpotlightCard(idx, autoClose = true) {
+  const p = DATA_PENGURUS[idx];
+  if (!p) return;
+
+  // Tandai kartu di grid belakang
+  const cards = pengurusGrid.querySelectorAll('.pengurus-card');
+  cards.forEach((c, i) => c.classList.toggle('is-spotlight', i === idx));
+  pengurusOverlay.classList.add('spotlight-mode');
+
+  // Isi data
+  spotFoto.src = p.foto;
+  spotFoto.onerror = () => {
+    spotFoto.src = 'https://raw.githubusercontent.com/yefryZA/Partai-PSI/main/logo_psi.png';
+  };
+  spotJabatan.textContent = p.jabatan;
+  spotNama.textContent = p.nama;
+  spotQuote.textContent = p.quote ? `"${p.quote}"` : '';
+
+  // Trigger Efek Mental-Mental (Elastic Bounce)
+  modalBox.classList.remove('bounce-pulse');
+  void modalBox.offsetWidth; // Force reflow
+  modalBox.classList.add('bounce-pulse');
+
+  spotlightModal.classList.remove('hide');
+  spotlightModal.classList.add('show');
+
+  clearTimeout(spotlightHideTimer);
+  if (autoClose) {
+    spotlightHideTimer = setTimeout(() => {
+      hideSpotlightCard();
+    }, 6000); // Tampil zoom-in 6 detik
+  }
+}
   </script>
 </body>
 </html>
